@@ -1,0 +1,76 @@
+<h1>Contact Directory</h1>
+<p class="muted">All contacts, each linked to one company. Search, add, edit or delete a contact.</p>
+
+<input type="text" [(ngModel)]="search" placeholder="Search by name, email, designation or phone">
+
+<div class="card">
+  <h2>{{ editing ? 'Edit Contact' : 'Add Contact' }}</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="contactId">Contact ID</label>
+        <input id="contactId" [(ngModel)]="form.contactId" name="contactId" placeholder="CONT-007" [disabled]="!!editing">
+      </div>
+      <div>
+        <label for="companyId">Company</label>
+        <select id="companyId" [(ngModel)]="form.companyId" name="companyId">
+          <option value="">-- Pick a company --</option>
+          <option *ngFor="let c of companies" [value]="c.companyId">{{ c.companyName }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="firstName">First Name</label>
+        <input id="firstName" [(ngModel)]="form.firstName" name="firstName" placeholder="First name">
+      </div>
+      <div>
+        <label for="lastName">Last Name</label>
+        <input id="lastName" [(ngModel)]="form.lastName" name="lastName" placeholder="Last name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="designation">Designation</label>
+        <input id="designation" [(ngModel)]="form.designation" name="designation" placeholder="e.g. Sales Head">
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" type="email" [(ngModel)]="form.email" name="email" placeholder="name@example.com">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" [(ngModel)]="form.phone" name="phone" placeholder="10-digit mobile number">
+      </div>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">{{ editing ? 'Update Contact' : 'Add Contact' }}</button>
+    <button class="btn btn-outline" type="button" (click)="startAdd()" *ngIf="editing">Cancel</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Company</th><th>Designation</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of filtered">
+        <td>{{ c.contactId }}</td>
+        <td>{{ c.firstName }} {{ c.lastName }}</td>
+        <td>{{ companyName(c.companyId) }}</td>
+        <td>{{ c.designation }}</td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.phone }}</td>
+        <td>
+          <button class="btn btn-outline" (click)="startEdit(c)">Edit</button>
+          <button class="btn btn-danger" (click)="remove(c)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="7" class="muted">No contacts found.</td></tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,92 @@
+<h1>Activity Timeline and Due Follow-ups</h1>
+<p class="muted">All follow-up activities (calls, meetings, emails, demos). Schedule an activity, mark it completed with an outcome, or filter the due list.</p>
+
+<div class="toolbar">
+  <input type="text" [(ngModel)]="search" placeholder="Search by subject or outcome">
+  <select [(ngModel)]="leadFilter" name="leadFilter">
+    <option value="All">All leads</option>
+    <option *ngFor="let l of leads" [value]="l.leadId">{{ l.leadId }}</option>
+  </select>
+  <label><input type="checkbox" [(ngModel)]="dueOnly" name="dueOnly"> Due only</label>
+  <span class="muted">{{ filtered.length }} activit(ies)</span>
+</div>
+
+<div class="card">
+  <h2>{{ editing ? 'Edit Activity' : 'Schedule Activity' }}</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="activityId">Activity ID</label>
+        <input id="activityId" [(ngModel)]="form.activityId" name="activityId" placeholder="ACT-006" [disabled]="!!editing">
+      </div>
+      <div>
+        <label for="leadId">Lead</label>
+        <select id="leadId" [(ngModel)]="form.leadId" name="leadId">
+          <option value="">-- Pick a lead --</option>
+          <option *ngFor="let l of leads" [value]="l.leadId">{{ l.leadId }} ({{ l.status }})</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="activityType">Type</label>
+        <select id="activityType" [(ngModel)]="form.activityType" name="activityType">
+          <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="subject">Subject</label>
+        <input id="subject" [(ngModel)]="form.subject" name="subject" placeholder="e.g. Follow-up call">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="dueDate">Due Date</label>
+        <input id="dueDate" type="date" [(ngModel)]="form.dueDate" name="dueDate">
+      </div>
+      <div>
+        <label for="completedDate">Completed Date</label>
+        <input id="completedDate" type="date" [(ngModel)]="form.completedDate" name="completedDate">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="outcome">Outcome (required when completed)</label>
+        <input id="outcome" [(ngModel)]="form.outcome" name="outcome" placeholder="e.g. Connected — wants a quotation">
+      </div>
+      <div>
+        <label for="notes">Notes</label>
+        <input id="notes" [(ngModel)]="form.notes" name="notes" placeholder="Notes">
+      </div>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">{{ editing ? 'Update Activity' : 'Schedule Activity' }}</button>
+    <button class="btn btn-outline" type="button" (click)="startAdd()" *ngIf="editing">Cancel</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Lead</th><th>Type</th><th>Subject</th><th>Due</th><th>Completed</th><th>Outcome</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let a of filtered">
+        <td>{{ a.activityId }}</td>
+        <td>{{ a.leadId }}</td>
+        <td>{{ a.activityType }}</td>
+        <td>{{ a.subject }}</td>
+        <td>{{ a.dueDate }}</td>
+        <td>{{ a.completedDate || '—' }}</td>
+        <td>{{ a.outcome || '—' }}</td>
+        <td>
+          <button class="btn btn-outline" (click)="startEdit(a)">Edit</button>
+          <button class="btn btn-accent" (click)="complete(a)" *ngIf="!a.completedDate">Mark Completed</button>
+          <button class="btn btn-danger" (click)="remove(a)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="8" class="muted">No activities found.</td></tr>
+    </tbody>
+  </table>
+</div>

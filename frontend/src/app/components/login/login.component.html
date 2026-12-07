@@ -1,0 +1,19 @@
+<div class="login-wrap">
+  <div class="card login-card">
+    <h1>SalesCRM</h1>
+    <p class="muted">Customer Relationship and Sales Lead Management System</p>
+    <form (ngSubmit)="onSubmit()">
+      <label for="email">Email</label>
+      <input id="email" type="email" [(ngModel)]="email" name="email" placeholder="admin@salescrm.in">
+      <label for="password">Password</label>
+      <input id="password" type="password" [(ngModel)]="password" name="password" placeholder="Password">
+      <p class="error" *ngIf="error">{{ error }}</p>
+      <button class="btn" type="submit" style="width: 100%">Login</button>
+    </form>
+    <div class="demo-box">
+      <strong>Demo accounts</strong>
+      <p>Administrator — admin@salescrm.in / admin123</p>
+      <p>Agent — agent@salescrm.in / agent123</p>
+    </div>
+  </div>
+</div>

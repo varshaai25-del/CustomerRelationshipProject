@@ -1,0 +1,91 @@
+<h1>CRM Dashboard</h1>
+<p class="muted">Overview of companies, leads by status, the sales pipeline and due follow-ups.</p>
+
+<div class="grid">
+  <div class="card stat">
+    <div class="value">{{ totalCompanies }}</div>
+    <div class="label">Companies</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ totalContacts }}</div>
+    <div class="label">Contacts</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ totalLeads }}</div>
+    <div class="label">Leads</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ totalOpportunities }}</div>
+    <div class="label">Opportunities</div>
+  </div>
+  <div class="card stat">
+    <div class="value">&#8377;{{ openPipeline | number }}</div>
+    <div class="label">Open Pipeline Value</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ dueActivities }}</div>
+    <div class="label">Due Follow-up Activities</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Leads by Status</h2>
+  <table>
+    <thead><tr><th>Status</th><th>Count</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let row of leadsByStatus">
+        <td><span class="badge badge-{{ row.status.toLowerCase() }}">{{ row.status }}</span></td>
+        <td>{{ row.count }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Opportunity Pipeline by Stage</h2>
+  <table>
+    <thead><tr><th>Stage</th><th>Count</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let row of pipelineByStage">
+        <td>{{ row.stage }}</td>
+        <td>{{ row.count }}</td>
+        <td>&#8377;{{ row.value | number }}</td>
+      </tr>
+      <tr><td><strong>Closed Won</strong></td><td></td><td><strong>&#8377;{{ wonValue | number }}</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Recent Leads</h2>
+  <table>
+    <thead><tr><th>Lead</th><th>Company</th><th>Source</th><th>Assigned To</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let lead of recentLeads">
+        <td><a [routerLink]="['/leads', lead.leadId]">{{ lead.leadId }}</a></td>
+        <td>{{ companyName(lead.companyId) }}</td>
+        <td>{{ lead.leadSource }}</td>
+        <td>{{ lead.assignedTo }}</td>
+        <td><span class="badge badge-{{ lead.status.toLowerCase() }}">{{ lead.status }}</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p><a routerLink="/leads">View all leads &rarr;</a></p>
+</div>
+
+<div class="card">
+  <h2>Due Follow-up Activities</h2>
+  <table>
+    <thead><tr><th>Activity</th><th>Lead</th><th>Type</th><th>Due Date</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let a of dueList">
+        <td>{{ a.subject }}</td>
+        <td>{{ a.leadId }}</td>
+        <td>{{ a.activityType }}</td>
+        <td>{{ a.dueDate }}</td>
+      </tr>
+      <tr *ngIf="dueList.length === 0"><td colspan="4" class="muted">No due activities.</td></tr>
+    </tbody>
+  </table>
+  <p><a routerLink="/activities">View all activities &rarr;</a></p>
+</div>

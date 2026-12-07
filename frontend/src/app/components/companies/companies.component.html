@@ -1,0 +1,78 @@
+<h1>Company Directory</h1>
+<p class="muted">All companies in the sales pipeline. Search, add, edit, deactivate or delete a company.</p>
+
+<input type="text" [(ngModel)]="search" placeholder="Search by name, industry, city or phone">
+
+<div class="card">
+  <h2>{{ editing ? 'Edit Company' : 'Add Company' }}</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="companyId">Company ID</label>
+        <input id="companyId" [(ngModel)]="form.companyId" name="companyId" placeholder="COMP-006" [disabled]="!!editing">
+      </div>
+      <div>
+        <label for="companyName">Company Name</label>
+        <input id="companyName" [(ngModel)]="form.companyName" name="companyName" placeholder="Company name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="industry">Industry</label>
+        <input id="industry" [(ngModel)]="form.industry" name="industry" placeholder="e.g. IT Services">
+      </div>
+      <div>
+        <label for="website">Website</label>
+        <input id="website" [(ngModel)]="form.website" name="website" placeholder="www.example.in">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="city">City</label>
+        <input id="city" [(ngModel)]="form.city" name="city" placeholder="City">
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" [(ngModel)]="form.phone" name="phone" placeholder="10-digit mobile number">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="status">Status</label>
+        <select id="status" [(ngModel)]="form.status" name="status">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+        </select>
+      </div>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">{{ editing ? 'Update Company' : 'Add Company' }}</button>
+    <button class="btn btn-outline" type="button" (click)="startAdd()" *ngIf="editing">Cancel</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Company</th><th>Industry</th><th>Website</th><th>City</th><th>Phone</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of filtered">
+        <td>{{ c.companyId }}</td>
+        <td>{{ c.companyName }}</td>
+        <td>{{ c.industry }}</td>
+        <td>{{ c.website }}</td>
+        <td>{{ c.city }}</td>
+        <td>{{ c.phone }}</td>
+        <td><span class="badge badge-{{ c.status.toLowerCase() }}">{{ c.status }}</span></td>
+        <td>
+          <button class="btn btn-outline" (click)="startEdit(c)">Edit</button>
+          <button class="btn btn-outline" (click)="deactivate(c)" *ngIf="c.status === 'ACTIVE'">Deactivate</button>
+          <button class="btn btn-danger" (click)="remove(c)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="8" class="muted">No companies found.</td></tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,98 @@
+<h1>Opportunity Board</h1>
+<p class="muted">Sales opportunities by stage and close date. Create an opportunity from a QUALIFIED or CONVERTED lead and watch its value appear in the pipeline summary.</p>
+
+<div class="grid">
+  <div class="card stat">
+    <div class="value">&#8377;{{ openPipeline | number }}</div>
+    <div class="label">Open Pipeline Value</div>
+  </div>
+  <div class="card stat">
+    <div class="value">&#8377;{{ wonValue | number }}</div>
+    <div class="label">Closed Won Value</div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <input type="text" [(ngModel)]="search" placeholder="Search by name or stage">
+  <select [(ngModel)]="stageFilter" name="stageFilter">
+    <option value="All">All stages</option>
+    <option *ngFor="let s of stages" [value]="s">{{ s }}</option>
+  </select>
+  <label>Closing before <input type="date" [(ngModel)]="closeBefore" name="closeBefore"></label>
+  <span class="muted">{{ filtered.length }} opportunit(ies)</span>
+</div>
+
+<div class="card">
+  <h2>{{ editing ? 'Edit Opportunity' : 'Create Opportunity' }}</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="opportunityId">Opportunity ID</label>
+        <input id="opportunityId" [(ngModel)]="form.opportunityId" name="opportunityId" placeholder="OPP-006" [disabled]="!!editing">
+      </div>
+      <div>
+        <label for="leadId">Lead (QUALIFIED / CONVERTED only)</label>
+        <select id="leadId" [(ngModel)]="form.leadId" name="leadId">
+          <option value="">-- Pick a lead --</option>
+          <option *ngFor="let l of qualifiedLeads" [value]="l.leadId">{{ l.leadId }} ({{ l.status }})</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="opportunityName">Opportunity Name</label>
+        <input id="opportunityName" [(ngModel)]="form.opportunityName" name="opportunityName" placeholder="e.g. Annual Licence">
+      </div>
+      <div>
+        <label for="estimatedValue">Estimated Value (&#8377;)</label>
+        <input id="estimatedValue" type="number" min="1" [(ngModel)]="form.estimatedValue" name="estimatedValue" placeholder="e.g. 250000">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="expectedCloseDate">Expected Close Date</label>
+        <input id="expectedCloseDate" type="date" [(ngModel)]="form.expectedCloseDate" name="expectedCloseDate">
+      </div>
+      <div>
+        <label for="stage">Stage</label>
+        <select id="stage" [(ngModel)]="form.stage" name="stage">
+          <option *ngFor="let s of stages" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="probability">Probability (%)</label>
+        <input id="probability" type="number" min="0" max="100" [(ngModel)]="form.probability" name="probability" placeholder="0–100">
+      </div>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">{{ editing ? 'Update Opportunity' : 'Create Opportunity' }}</button>
+    <button class="btn btn-outline" type="button" (click)="startAdd()" *ngIf="editing">Cancel</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Opportunity</th><th>Lead</th><th>Value</th><th>Stage</th><th>Close Date</th><th>Probability</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let o of filtered">
+        <td>{{ o.opportunityId }}</td>
+        <td>{{ o.opportunityName }}</td>
+        <td>{{ o.leadId }}</td>
+        <td>&#8377;{{ o.estimatedValue | number }}</td>
+        <td>{{ o.stage }}</td>
+        <td>{{ o.expectedCloseDate }}</td>
+        <td>{{ o.probability }}%</td>
+        <td>
+          <button class="btn btn-outline" (click)="startEdit(o)">Edit</button>
+          <button class="btn btn-danger" (click)="remove(o)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="8" class="muted">No opportunities found.</td></tr>
+    </tbody>
+  </table>
+</div>

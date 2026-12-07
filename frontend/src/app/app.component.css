@@ -1,0 +1,16 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: #0B5FA5;
+  color: #fff;
+  padding: 12px 20px;
+  flex-wrap: wrap;
+}
+.brand { font-size: 20px; font-weight: 700; }
+.topbar nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.topbar nav a { color: #dbeafe; }
+.topbar nav a.active { color: #fff; font-weight: 700; text-decoration: underline; }
+.user-area { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.user-area .muted { color: #dbeafe; }
+.content { max-width: 1100px; margin: 0 auto; padding: 20px; }

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalesCRM — Project Setup | Demo</title>
+<style>
+:root{--blue:#0B5FA5;--teal:#0E9F6E;--dark:#1a2b3c;--grey:#f2f6f9;--line:#dbe4ec}
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#fff;color:var(--dark)}
+header{background:var(--blue);color:#fff;padding:14px 24px;display:flex;gap:20px;align-items:center}
+header .logo{font-size:24px;font-weight:900}header .logo span{color:#7fd4ae}
+header .right{margin-left:auto;font-size:14px}
+header a{color:#fff;text-decoration:none;font-weight:700;margin-right:16px}
+.banner{background:#e3f2ec;padding:10px 24px;font-weight:700;color:#0b5f45}
+main{padding:20px 24px;max-width:1100px;margin:auto}
+h1{font-size:26px;margin:6px 0 4px}h2{font-size:20px;margin-top:28px}.muted{color:#666}
+.tree{font-family:"Courier New",monospace;font-size:15px;line-height:1.7;background:var(--grey);border:1px solid var(--line);border-radius:12px;padding:20px 24px;white-space:pre}
+.tree .f{color:var(--blue);font-weight:700}.tree .k{color:#0b5f45;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h3{margin:0 0 6px;color:var(--blue)}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;font-size:14px}
+th{background:var(--grey)}
+footer{padding:20px 24px;color:#888;font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+</style></head><body>
+<header><div class="logo">Sales<span>CRM</span></div><a href="index.html?demo=admin#/dashboard">← Back to Demo</a><div class="right">Signed in as Admin · admin@salescrm.in</div></header>
+<div class="banner">Project Setup · Angular 17 frontend + Spring Boot 3 backend + MySQL 8 · L&amp;T EduTech</div>
+<main>
+<h1>Project Setup — SalesCRM</h1>
+<p class="muted">Customer Relationship and Sales Lead Management System · Angular frontend, Spring Boot REST backend, MySQL database. No user login or security module — simple demo login only.</p>
+
+<h2>Tech Stack</h2>
+<div class="cards">
+<div class="card"><h3>Frontend — Angular 17</h3>TypeScript, Angular Router, HttpClient, Reactive Forms.<br>Pages: Login, CRM Dashboard, Company &amp; Contact Directory, Lead Registration &amp; Detail, Activity Timeline, Opportunity Board.</div>
+<div class="card"><h3>Backend — Spring Boot 3</h3>Java 17, Spring Web, Spring Data JPA, MySQL driver.<br>20 REST endpoints across 5 controllers. Runs on <b>localhost:8080</b>.</div>
+<div class="card"><h3>Database — MySQL 8</h3>5 tables: companies, contacts, leads, activities, opportunities.<br>Schema in <b>database.sql</b>. Foreign keys link contacts → companies, leads → companies/contacts, activities → leads, opportunities → leads.</div>
+</div>
+
+<h2>Folder Structure</h2>
+<div class="tree">salescrm/
+├── <span class="k">backend/</span>                          Spring Boot 3 (Java 17, Maven)
+│   ├── <span class="f">pom.xml</span>                       spring-boot-starter-web, spring-boot-starter-data-jpa, mysql-connector-j
+│   └── src/main/java/com/salescrm/app/
+│       ├── SalesCrmApplication.java
+│       ├── controller/
+│       │   ├── CompanyController.java
+│       │   ├── ContactController.java
+│       │   ├── LeadController.java
+│       │   ├── ActivityController.java
+│       │   └── OpportunityController.java
+│       ├── entity/
+│       │   ├── Company.java
+│       │   ├── Contact.java
+│       │   ├── Lead.java
+│       │   ├── Activity.java
+│       │   └── Opportunity.java
+│       ├── repository/
+│       │   ├── CompanyRepository.java
+│       │   ├── ContactRepository.java
+│       │   ├── LeadRepository.java
+│       │   ├── ActivityRepository.java
+│       │   └── OpportunityRepository.java
+│       └── service/
+│           ├── CompanyService.java
+│           ├── ContactService.java
+│           ├── LeadService.java
+│           ├── ActivityService.java
+│           └── OpportunityService.java
+├── <span class="k">frontend/</span>                         Angular 17 (TypeScript)
+│   ├── <span class="f">package.json</span>                    @angular/core 17, @angular/router, rxjs
+│   ├── src/app/
+│   │   ├── app.routes.ts
+│   │   ├── app.component.ts / .html / .css
+│   │   ├── services/  company, contact, lead, activity, opportunity services
+│   │   └── components/
+│   │       ├── login/  dashboard/  companies/  contacts/
+│   │       ├── leads/  lead-detail/  activities/  opportunities/
+├── <span class="f">database.sql</span>                     MySQL 8 schema — 5 tables, sample rows, FK constraints
+├── <span class="f">postman_collection.json</span>         SalesCRM API — 20 endpoints (see API &amp; Database page)
+└── <span class="f">README.md</span>                        Setup, run steps and demo accounts</div>
+
+<h2>How to Run</h2>
+<table><tr><th>Step</th><th>Command / Action</th></tr>
+<tr><td>1 · Database</td><td>Start MySQL 8 and run <b>database.sql</b> — creates database <b>crm_db</b> and 5 tables with sample data.</td></tr>
+<tr><td>2 · Backend</td><td><b>cd backend &amp;&amp; mvn spring-boot:run</b> — API on http://localhost:8080</td></tr>
+<tr><td>3 · Frontend</td><td><b>cd frontend &amp;&amp; npm install &amp;&amp; npm start</b> — app on http://localhost:4200</td></tr>
+<tr><td>4 · Login</td><td>Admin: <b>admin@salescrm.in / admin123</b> · Agent: <b>agent@salescrm.in / agent123</b></td></tr>
+</table>
+<p class="muted">This demo page is a standalone preview of the same screens — the full source follows the structure above. See the <a href="api-database.html">API &amp; Database evidence page</a> for all 20 endpoints and the 5 tables.</p>
+</main>
+<footer>SalesCRM — Customer Relationship and Sales Lead Management System. L&amp;T EduTech — Web design and development.</footer>
+</body></html>

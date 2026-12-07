@@ -1,0 +1,13 @@
+.login-wrap { display: flex; justify-content: center; padding-top: 60px; }
+.login-card { width: 380px; max-width: 100%; text-align: center; }
+.login-card form { text-align: left; margin-top: 16px; }
+.demo-box {
+  margin-top: 16px;
+  background: #eaf2f9;
+  border: 1px solid #dbe3ea;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 13px;
+  text-align: left;
+}
+.demo-box p { margin: 4px 0; }

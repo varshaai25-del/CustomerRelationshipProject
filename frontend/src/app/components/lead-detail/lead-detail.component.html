@@ -1,0 +1,49 @@
+<div *ngIf="notFound">
+  <h1>Lead not found</h1>
+  <p><a routerLink="/leads">&larr; Back to Leads</a></p>
+</div>
+<div *ngIf="lead">
+  <h1>Lead Details &mdash; {{ lead.leadId }}</h1>
+  <p><a routerLink="/leads">&larr; Back to Leads</a></p>
+  <div class="card">
+    <p><strong>Source:</strong> {{ lead.leadSource }}</p>
+    <p><strong>Company:</strong> {{ company?.companyName }} ({{ lead.companyId }})</p>
+    <p><strong>Contact:</strong> {{ contact ? (contact.firstName + ' ' + contact.lastName) : '—' }}</p>
+    <p><strong>Assigned To:</strong> {{ lead.assignedTo }}</p>
+    <p><strong>Created:</strong> {{ lead.createdDate }}</p>
+    <p><strong>Status:</strong> <span class="badge badge-{{ lead.status.toLowerCase() }}">{{ lead.status }}</span></p>
+    <p><strong>Rating:</strong> {{ lead.rating }}</p>
+    <p><strong>Notes:</strong> {{ lead.notes }}</p>
+  </div>
+  <div class="card">
+    <h2>Follow-up Activities ({{ activities.length }})</h2>
+    <table *ngIf="activities.length > 0">
+      <thead><tr><th>Activity</th><th>Type</th><th>Subject</th><th>Due</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let a of activities">
+          <td>{{ a.activityId }}</td>
+          <td>{{ a.activityType }}</td>
+          <td>{{ a.subject }}</td>
+          <td>{{ a.dueDate }}</td>
+          <td>{{ a.outcome || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted" *ngIf="activities.length === 0">No activities for this lead yet.</p>
+  </div>
+  <div class="card">
+    <h2>Opportunities ({{ opportunities.length }})</h2>
+    <table *ngIf="opportunities.length > 0">
+      <thead><tr><th>Opportunity</th><th>Value</th><th>Stage</th><th>Close Date</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let o of opportunities">
+          <td>{{ o.opportunityName }}</td>
+          <td>&#8377;{{ o.estimatedValue | number }}</td>
+          <td>{{ o.stage }}</td>
+          <td>{{ o.expectedCloseDate }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted" *ngIf="opportunities.length === 0">No opportunities for this lead yet. A QUALIFIED or CONVERTED lead can be converted into an opportunity.</p>
+  </div>
+</div>

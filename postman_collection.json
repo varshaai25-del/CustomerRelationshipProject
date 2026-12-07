@@ -1,0 +1,590 @@
+{
+ "info": {
+  "description": "20 requests covering the 20 backend endpoints (5 resources x GET list, POST, PUT, DELETE). Each GET entry also covers GET by id: e.g. GET {{baseUrl}}/api/companies/{id}. Base URL defaults to http://localhost:8080 (Spring Boot). Seed data: 5 companies, 6 contacts, 6 leads, 5 activities, 5 opportunities. Open pipeline 1500000.00; Closed Won 900000.00.",
+  "name": "SalesCRM - Customer Relationship and Sales Lead Management System",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Companies",
+   "item": [
+    {
+     "name": "List Companies",
+     "request": {
+      "description": "List companies, paged (default size 10). Optional ?search= matches company name, industry, city or phone. Also covers GET by id: GET {{baseUrl}}/api/companies/{id} (e.g. /api/companies/1).",
+      "method": "GET",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "companies"
+       ],
+       "raw": "{{baseUrl}}/api/companies",
+       "query": [
+        {
+         "key": "key",
+         "value": "value"
+        },
+        {
+         "key": "key",
+         "value": "value"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Create Company",
+     "request": {
+      "description": "Create a company. Duplicate company name, website or phone returns 409.",
+      "method": "POST",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "companies"
+       ],
+       "raw": "{{baseUrl}}/api/companies"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"companyName\": \"CloudNine Analytics\",\n  \"industry\": \"Data Analytics\",\n  \"website\": \"www.cloudnine.in\",\n  \"city\": \"Pune\",\n  \"phone\": \"9845099988\",\n  \"status\": \"ACTIVE\"\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Update Company",
+     "request": {
+      "description": "Update a company. Deactivate with status INACTIVE instead of deleting when contacts or leads exist.",
+      "method": "PUT",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "companies",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/companies/1"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"companyName\": \"TechVista Solutions\",\n  \"industry\": \"IT Services\",\n  \"website\": \"www.techvista.in\",\n  \"city\": \"Bengaluru\",\n  \"phone\": \"9845011101\",\n  \"status\": \"ACTIVE\"\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Delete Company",
+     "request": {
+      "description": "Delete a company (blocked with 400 if contacts or leads exist).",
+      "method": "DELETE",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "companies",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/companies/1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Contacts",
+   "item": [
+    {
+     "name": "List Contacts",
+     "request": {
+      "description": "List contacts, paged (default size 10). Optional ?search= matches first name, last name, email or designation. Also covers GET by id: GET {{baseUrl}}/api/contacts/{id}.",
+      "method": "GET",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "contacts"
+       ],
+       "raw": "{{baseUrl}}/api/contacts",
+       "query": [
+        {
+         "key": "key",
+         "value": "value"
+        },
+        {
+         "key": "key",
+         "value": "value"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Create Contact",
+     "request": {
+      "description": "Create a contact. The company must exist; duplicate email or phone returns 409.",
+      "method": "POST",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "contacts"
+       ],
+       "raw": "{{baseUrl}}/api/contacts"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"companyId\": 1,\n  \"firstName\": \"Meera\",\n  \"lastName\": \"Iyer\",\n  \"designation\": \"Marketing Manager\",\n  \"email\": \"meera.iyer@techvista.in\",\n  \"phone\": \"9845011104\"\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Update Contact",
+     "request": {
+      "description": "Update a contact.",
+      "method": "PUT",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "contacts",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/contacts/1"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"companyId\": 1,\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Sharma\",\n  \"designation\": \"Sales Head\",\n  \"email\": \"rahul.sharma@techvista.in\",\n  \"phone\": \"9845011102\"\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Delete Contact",
+     "request": {
+      "description": "Delete a contact (blocked with 400 if leads exist for this contact).",
+      "method": "DELETE",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "contacts",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/contacts/1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Leads",
+   "item": [
+    {
+     "name": "List Leads",
+     "request": {
+      "description": "List leads, paged (default size 10). Optional ?search= and ?status= (NEW / CONTACTED / QUALIFIED / CONVERTED / LOST). Also covers GET by id: GET {{baseUrl}}/api/leads/{id}.",
+      "method": "GET",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "leads"
+       ],
+       "raw": "{{baseUrl}}/api/leads",
+       "query": [
+        {
+         "key": "key",
+         "value": "value"
+        },
+        {
+         "key": "key",
+         "value": "value"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Create Lead",
+     "request": {
+      "description": "Register a lead. The company must exist; the contact (if given) must belong to that company. A new lead always starts as NEW.",
+      "method": "POST",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "leads"
+       ],
+       "raw": "{{baseUrl}}/api/leads"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"leadSource\": \"Website\",\n  \"companyId\": 2,\n  \"contactId\": 3,\n  \"assignedTo\": \"Arjun Mehta\",\n  \"createdDate\": \"2026-12-07\",\n  \"rating\": \"WARM\",\n  \"notes\": \"Enquired through the website contact form.\"\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Update Lead",
+     "request": {
+      "description": "Update a lead. Status must follow NEW \u2192 CONTACTED \u2192 QUALIFIED \u2192 CONVERTED / LOST, otherwise 400.",
+      "method": "PUT",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "leads",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/leads/1"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"leadSource\": \"Referral\",\n  \"companyId\": 2,\n  \"contactId\": 3,\n  \"assignedTo\": \"Divya Shetty\",\n  \"createdDate\": \"2026-11-10\",\n  \"status\": \"CONTACTED\",\n  \"rating\": \"WARM\",\n  \"notes\": \"Referred by an existing customer; needs a demo next week.\"\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Delete Lead",
+     "request": {
+      "description": "Delete a lead (blocked with 400 if activities or opportunities exist \u2014 mark LOST instead).",
+      "method": "DELETE",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "leads",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/leads/1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Activities",
+   "item": [
+    {
+     "name": "List Activities",
+     "request": {
+      "description": "List activities, paged (default size 10). Optional ?search= matches subject or outcome. Also covers GET by id: GET {{baseUrl}}/api/activities/{id}.",
+      "method": "GET",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "activities"
+       ],
+       "raw": "{{baseUrl}}/api/activities",
+       "query": [
+        {
+         "key": "key",
+         "value": "value"
+        },
+        {
+         "key": "key",
+         "value": "value"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Create Activity",
+     "request": {
+      "description": "Schedule a follow-up activity. The lead must exist; a completed date needs an outcome.",
+      "method": "POST",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "activities"
+       ],
+       "raw": "{{baseUrl}}/api/activities"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"leadId\": 3,\n  \"activityType\": \"CALL\",\n  \"subject\": \"Confirm demo slot with Sneha Patel\",\n  \"dueDate\": \"2026-12-08\",\n  \"notes\": \"Morning slot preferred.\"\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Update Activity",
+     "request": {
+      "description": "Update an activity. Marking it completed needs an outcome.",
+      "method": "PUT",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "activities",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/activities/1"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"leadId\": 3,\n  \"activityType\": \"CALL\",\n  \"subject\": \"Follow-up on budget approval\",\n  \"dueDate\": \"2026-11-18\",\n  \"completedDate\": \"2026-11-18\",\n  \"outcome\": \"Budget approved \\u2014 move to proposal.\",\n  \"notes\": \"Call before 4 PM.\"\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Delete Activity",
+     "request": {
+      "description": "Delete an activity.",
+      "method": "DELETE",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "activities",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/activities/1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Opportunities",
+   "item": [
+    {
+     "name": "List Opportunities",
+     "request": {
+      "description": "List opportunities, paged (default size 10). Optional ?search= and ?stage=. Also covers GET by id: GET {{baseUrl}}/api/opportunities/{id}.",
+      "method": "GET",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "opportunities"
+       ],
+       "raw": "{{baseUrl}}/api/opportunities",
+       "query": [
+        {
+         "key": "key",
+         "value": "value"
+        },
+        {
+         "key": "key",
+         "value": "value"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Create Opportunity",
+     "request": {
+      "description": "Create an opportunity. The lead must be QUALIFIED or CONVERTED and estimatedValue must be greater than zero \u2014 a negative value returns 400.",
+      "method": "POST",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "opportunities"
+       ],
+       "raw": "{{baseUrl}}/api/opportunities"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"leadId\": 3,\n  \"opportunityName\": \"UrbanNest Support Add-on\",\n  \"estimatedValue\": 120000,\n  \"expectedCloseDate\": \"2027-03-01\",\n  \"stage\": \"PROSPECTING\",\n  \"probability\": 25\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Update Opportunity",
+     "request": {
+      "description": "Update an opportunity. estimatedValue must stay greater than zero.",
+      "method": "PUT",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "opportunities",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/opportunities/1"
+      },
+      "body": {
+       "mode": "raw",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       },
+       "raw": "{\n  \"leadId\": 3,\n  \"opportunityName\": \"UrbanNest CRM Rollout\",\n  \"estimatedValue\": 420000,\n  \"expectedCloseDate\": \"2027-01-15\",\n  \"stage\": \"PROPOSAL\",\n  \"probability\": 60\n}"
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Delete Opportunity",
+     "request": {
+      "description": "Delete an opportunity.",
+      "method": "DELETE",
+      "url": {
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "api",
+        "opportunities",
+        "1"
+       ],
+       "raw": "{{baseUrl}}/api/opportunities/1"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalesCRM — API &amp; Database | Demo</title>
+<style>
+:root{--blue:#0B5FA5;--teal:#0E9F6E;--dark:#1a2b3c;--grey:#f2f6f9;--line:#dbe4ec}
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#fff;color:var(--dark)}
+header{background:var(--blue);color:#fff;padding:14px 24px;display:flex;gap:20px;align-items:center}
+header .logo{font-size:24px;font-weight:900}header .logo span{color:#7fd4ae}
+header .right{margin-left:auto;font-size:14px}
+header a{color:#fff;text-decoration:none;font-weight:700;margin-right:16px}
+.banner{background:#e3f2ec;padding:10px 24px;font-weight:700;color:#0b5f45}
+main{padding:20px 24px;max-width:1150px;margin:auto}
+h1{font-size:26px;margin:6px 0 4px}h2{font-size:20px;margin-top:28px}.muted{color:#666}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;font-size:14px;vertical-align:top}
+th{background:var(--grey)}
+.m{font-weight:900;padding:2px 8px;border-radius:6px;font-size:12px;color:#fff}
+.get{background:var(--teal)}.post{background:var(--blue)}.put{background:#b7791f}.del{background:#b00020}
+code{font-family:"Courier New",monospace;background:var(--grey);padding:1px 5px;border-radius:4px}
+pre{font-family:"Courier New",monospace;font-size:12px;line-height:1.6;background:var(--grey);border:1px solid var(--line);border-radius:10px;padding:14px 18px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.fk{color:var(--blue);font-weight:700}
+footer{padding:20px 24px;color:#888;font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+.note{background:#e3f2ec;border:1px solid #bfe3d2;border-radius:8px;padding:12px;font-size:14px;margin:12px 0}
+</style></head><body>
+<header><div class="logo">Sales<span>CRM</span></div><a href="index.html?demo=admin#/dashboard">← Back to Demo</a><a href="setup.html">Project Setup</a><div class="right">Signed in as Admin · admin@salescrm.in</div></header>
+<div class="banner">API &amp; Database Evidence · Spring Boot 3 REST API + MySQL 8 · Base URL http://localhost:8080</div>
+<main>
+<h1>API &amp; Database — SalesCRM</h1>
+<p class="muted">The 20 REST endpoints from <b>postman_collection.json</b> and the 5 MySQL tables from <b>database.sql</b>. This page lists the real endpoints and tables — no live backend is running in this standalone demo.</p>
+
+<section id="api">
+<h2>REST API — 20 Endpoints</h2>
+<div class="note">Base URL: <code>http://localhost:8080</code> · JSON request/response · No user login or security module — simple demo login only.</div>
+<table><tr><th>#</th><th>Method</th><th>Endpoint</th><th>Purpose</th></tr>
+<tr><td>1</td><td><span class="m get">GET</span></td><td><code>/api/companies</code> (+ <code>/{id}</code>)</td><td>List all companies (searchable company directory); get one by ID (e.g. COMP-001)</td></tr>
+<tr><td>2</td><td><span class="m post">POST</span></td><td><code>/api/companies</code> </td><td>Create a new company</td></tr>
+<tr><td>3</td><td><span class="m put">PUT</span></td><td><code>/api/companies/{id}</code> </td><td>Update a company / change status (e.g. ACTIVE → INACTIVE; history retained)</td></tr>
+<tr><td>4</td><td><span class="m del">DELETE</span></td><td><code>/api/companies/{id}</code> </td><td>Delete a company (blocked if contacts or leads exist)</td></tr>
+<tr><td>5</td><td><span class="m get">GET</span></td><td><code>/api/contacts</code> (+ <code>/{id}</code>)</td><td>List all contacts (searchable contact directory); get one by ID</td></tr>
+<tr><td>6</td><td><span class="m post">POST</span></td><td><code>/api/contacts</code> </td><td>Create a new contact (email must be valid)</td></tr>
+<tr><td>7</td><td><span class="m put">PUT</span></td><td><code>/api/contacts/{id}</code> </td><td>Update a contact</td></tr>
+<tr><td>8</td><td><span class="m del">DELETE</span></td><td><code>/api/contacts/{id}</code> </td><td>Delete a contact (blocked if leads reference it)</td></tr>
+<tr><td>9</td><td><span class="m get">GET</span></td><td><code>/api/leads</code> (+ <code>/{id}</code>)</td><td>List leads (search, status filter, 10 per page); get one with its activities &amp; opportunities</td></tr>
+<tr><td>10</td><td><span class="m post">POST</span></td><td><code>/api/leads</code> </td><td>Register a lead (company must exist; new lead always starts as NEW)</td></tr>
+<tr><td>11</td><td><span class="m put">PUT</span></td><td><code>/api/leads/{id}</code> </td><td>Update a lead / change status: NEW → CONTACTED → QUALIFIED → CONVERTED / LOST</td></tr>
+<tr><td>12</td><td><span class="m del">DELETE</span></td><td><code>/api/leads/{id}</code> </td><td>Delete a lead (blocked if activities or opportunities exist — mark LOST instead)</td></tr>
+<tr><td>13</td><td><span class="m get">GET</span></td><td><code>/api/activities</code> (+ <code>/{id}</code>)</td><td>List activities (filter by lead, due-only view); get one by ID</td></tr>
+<tr><td>14</td><td><span class="m post">POST</span></td><td><code>/api/activities</code> </td><td>Schedule a follow-up activity against a lead</td></tr>
+<tr><td>15</td><td><span class="m put">PUT</span></td><td><code>/api/activities/{id}</code> </td><td>Update an activity / mark it completed (completed date needs an outcome)</td></tr>
+<tr><td>16</td><td><span class="m del">DELETE</span></td><td><code>/api/activities/{id}</code> </td><td>Delete an activity</td></tr>
+<tr><td>17</td><td><span class="m get">GET</span></td><td><code>/api/opportunities</code> (+ <code>/{id}</code>)</td><td>List opportunities (filter by stage, close-date filter); get one by ID</td></tr>
+<tr><td>18</td><td><span class="m post">POST</span></td><td><code>/api/opportunities</code> </td><td>Create an opportunity (lead must be QUALIFIED or CONVERTED; value must be &gt; 0)</td></tr>
+<tr><td>19</td><td><span class="m put">PUT</span></td><td><code>/api/opportunities/{id}</code> </td><td>Update an opportunity / move stage (PROSPECTING → CLOSED_WON / CLOSED_LOST)</td></tr>
+<tr><td>20</td><td><span class="m del">DELETE</span></td><td><code>/api/opportunities/{id}</code> </td><td>Delete an opportunity (pipeline summary updates)</td></tr>
+</table>
+<p class="muted">Sample request — register a lead: <code>POST /api/leads</code> with <code>{"leadSource":"Website","companyId":1,"contactId":1,"assignedTo":"Arjun Mehta","createdDate":"2026-12-07","status":"NEW","rating":"WARM"}</code> → <code>201 Created</code> with the new lead <code>LEAD-007</code>, status <code>NEW</code>. Rejected example: an opportunity with <code>estimatedValue: -5000</code> → <code>400 Bad Request</code> — estimated value must be greater than zero.</p>
+</section>
+
+<section id="database">
+<h2>Database — 5 Tables (MySQL 8, database.sql)</h2>
+<div class="note">Database <b>crm_db</b> · Foreign keys: <span class="fk">contacts.company_id → companies.company_id</span>, <span class="fk">leads.company_id → companies.company_id</span>, <span class="fk">leads.contact_id → contacts.contact_id</span>, <span class="fk">activities.lead_id → leads.lead_id</span>, <span class="fk">opportunities.lead_id → leads.lead_id</span>.</div>
+
+<h3>1 · companies</h3>
+<pre>company_id BIGINT PK | company_name VARCHAR(100) UNIQUE | industry VARCHAR(50) | website VARCHAR(100) UNIQUE | city VARCHAR(50) | phone VARCHAR(15) UNIQUE | status VARCHAR(20)
+1 | COMP-001 | TechVista Solutions | IT Services | www.techvista.in | Bengaluru | 9845011101 | ACTIVE
+2 | COMP-002 | GreenLeaf Foods | Food Processing | www.greenleaf.in | Mysuru | 9845022202 | ACTIVE
+3 | COMP-003 | UrbanNest Realty | Real Estate | www.urbannest.in | Bengaluru | 9845033303 | ACTIVE
+4 | COMP-004 | MediCare Hospitals | Healthcare | www.medicare.in | Chennai | 9845044404 | ACTIVE
+5 | COMP-005 | BrightEdu Academy | Education | www.brightedu.in | Hyderabad | 9845055505 | INACTIVE</pre>
+
+<h3>2 · contacts</h3>
+<pre>contact_id BIGINT PK | <span class="fk">company_id BIGINT FK → companies.company_id</span> | first_name VARCHAR(50) | last_name VARCHAR(50) | designation VARCHAR(80) | email VARCHAR(100) UNIQUE | phone VARCHAR(15) UNIQUE
+1 | 1 | Rahul | Sharma | Sales Head | rahul.sharma@techvista.in | 9845011102
+2 | 1 | Priya | Nair | Purchase Manager | priya.nair@techvista.in | 9845011103
+3 | 2 | Anil | Kumar | Operations Manager | anil.kumar@greenleaf.in | 9845022203
+4 | 3 | Sneha | Patel | Director | sneha.patel@urbannest.in | 9845033304
+5 | 4 | Vikram | Rao | Procurement Lead | vikram.rao@medicare.in | 9845044405
+6 | 5 | Kavya | Reddy | Admin Officer | kavya.reddy@brightedu.in | 9845055506</pre>
+
+<h3>3 · leads</h3>
+<pre>lead_id BIGINT PK | lead_source VARCHAR(50) | <span class="fk">company_id BIGINT FK → companies.company_id</span> | <span class="fk">contact_id BIGINT FK → contacts.contact_id</span> | assigned_to VARCHAR(100) | created_date DATE | status VARCHAR(20) | rating VARCHAR(10) | notes VARCHAR(500)
+1 | LEAD-001 | Website | 1 | 1 | Arjun Mehta | 2026-11-03 | NEW | HOT | Enquired about the enterprise CRM plan.
+2 | LEAD-002 | Referral | 2 | 3 | Divya Shetty | 2026-11-10 | CONTACTED | WARM | Referred by an existing customer.
+3 | LEAD-003 | Trade Show | 3 | 4 | Arjun Mehta | 2026-11-15 | QUALIFIED | HOT | Budget approved after the expo.
+4 | LEAD-004 | Cold Call | 4 | 5 | Suresh Nair | 2026-11-20 | CONVERTED | HOT | Converted after the product demo.
+5 | LEAD-005 | Social Media | 5 | 6 | Divya Shetty | 2026-11-25 | LOST | COLD | No response after three follow-ups.
+6 | LEAD-006 | Email Campaign | 1 | 2 | Suresh Nair | 2026-12-01 | NEW | WARM | Downloaded the product brochure.</pre>
+
+<h3>4 · activities</h3>
+<pre>activity_id BIGINT PK | <span class="fk">lead_id BIGINT FK → leads.lead_id</span> | activity_type VARCHAR(20) | subject VARCHAR(200) | due_date DATE | completed_date DATE | outcome VARCHAR(500) | notes VARCHAR(500)
+1 | 1 | CALL | Introductory call with Rahul Sharma | 2026-11-05 | 2026-11-05 | Connected - interested, asked for pricing.
+2 | 2 | MEETING | Product demo at GreenLeaf office | 2026-11-12 | 2026-11-12 | Demo completed - wants a quotation.
+3 | 3 | CALL | Follow-up on budget approval | 2026-11-18 | — | —
+4 | 4 | MEETING | Contract discussion with MediCare | 2026-11-25 | 2026-11-25 | Terms agreed - opportunity created.
+5 | 6 | EMAIL | Send brochure and pricing sheet | 2026-12-03 | — | —</pre>
+
+<h3>5 · opportunities</h3>
+<pre>opportunity_id BIGINT PK | <span class="fk">lead_id BIGINT FK → leads.lead_id</span> | opportunity_name VARCHAR(150) | estimated_value DECIMAL(12,2) | expected_close_date DATE | stage VARCHAR(20) | probability INT
+1 | 3 | UrbanNest CRM Rollout | 420000.00 | 2027-01-15 | PROPOSAL | 60
+2 | 4 | MediCare Annual Licence | 650000.00 | 2027-02-01 | NEGOTIATION | 80
+3 | 2 | GreenLeaf Starter Pack | 180000.00 | 2027-01-31 | QUALIFICATION | 40
+4 | 1 | TechVista Enterprise Plan | 250000.00 | 2027-02-15 | PROSPECTING | 25
+5 | 4 | MediCare Support Contract | 900000.00 | 2026-12-20 | CLOSED_WON | 100</pre>
+
+<p class="muted">FK evidence: every contact belongs to a real company (e.g. CONT-001 → COMP-001); every lead references a real company and contact (e.g. LEAD-003 → COMP-003 + CONT-004); every activity references a real lead (e.g. ACT-004 → LEAD-004); every opportunity references a real lead (e.g. OPP-002 → LEAD-004). Counts: 5 companies (4 active, 1 inactive) · 6 contacts · 6 leads (NEW 2, CONTACTED 1, QUALIFIED 1, CONVERTED 1, LOST 1) · 5 activities (3 completed, 2 due) · 5 opportunities (open pipeline ₹15,00,000; Closed Won ₹9,00,000; total ₹24,00,000).</p>
+</section>
+</main>
+<footer>SalesCRM — Customer Relationship and Sales Lead Management System. L&amp;T EduTech — Web design and development.</footer>
+<script>
+(function(){
+ const q=new URLSearchParams(location.search);
+ const sec=q.get("section");
+ if(sec==="database"){var a=document.getElementById("api"); if(a)a.style.display="none"; window.scrollTo(0,0);}
+ if(sec==="api"){var d=document.getElementById("database"); if(d)d.style.display="none"; window.scrollTo(0,0);}
+})();
+</script>
+</body></html>

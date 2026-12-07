@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalesCRM — Customer Relationship &amp; Sales Lead Management | Demo</title>
+<style>
+:root{--blue:#0B5FA5;--teal:#0E9F6E;--dark:#1a2b3c;--grey:#f2f6f9;--line:#dbe4ec;--red:#b00020;--amber:#856404}
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#fff;color:var(--dark)}
+header{background:var(--blue);color:#fff;padding:14px 24px;display:flex;gap:20px;align-items:center;position:sticky;top:0;z-index:5}
+header .logo{font-size:24px;font-weight:900}header .logo span{color:#7fd4ae}
+header nav a{color:#fff;text-decoration:none;margin-right:16px;font-weight:700}
+header nav a.active{border-bottom:3px solid #7fd4ae}
+header .right{margin-left:auto;font-size:14px}
+.banner{background:#e3f2ec;padding:10px 24px;font-weight:700;color:#0b5f45}
+main{padding:20px 24px;max-width:1200px;margin:auto}
+h1{font-size:26px;margin:6px 0 4px}h2{font-size:20px;margin-top:28px}.muted{color:#666}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card .num{font-size:30px;font-weight:900;color:var(--blue)}
+.card .lbl{color:#666;font-size:14px}
+.card.green .num{color:var(--teal)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;align-items:center}
+input,select,button,textarea{padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+button{background:var(--blue);color:#fff;border:none;cursor:pointer;font-weight:700}
+button.secondary{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+button.teal{background:var(--teal)}
+button.danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+button.small{padding:6px 10px;font-size:13px}
+button:disabled{background:#ccc;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;font-size:14px;vertical-align:top}
+th{background:var(--grey)}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:#f2f6f9}
+.status{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.status.ACTIVE,.status.CONVERTED,.status.CLOSED_WON{background:#e3f2ec;color:#0b5f45}
+.status.NEW{background:#e3edf7;color:var(--blue)}
+.status.CONTACTED,.status.QUALIFIED,.status.PROSPECTING,.status.QUALIFICATION{background:#fff3cd;color:var(--amber)}
+.status.LOST,.status.CLOSED_LOST,.status.INACTIVE{background:#fdecea;color:var(--red)}
+.status.PROPOSAL,.status.NEGOTIATION{background:#e3edf7;color:var(--blue)}
+.login{max-width:440px;margin:40px auto;border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.login input{width:100%;margin:8px 0}
+.error{color:var(--red);background:#fdecea;padding:10px;border-radius:8px;font-size:14px;margin:8px 0}
+.success{color:#0b5f45;background:#e3f2ec;padding:12px;border-radius:8px;font-size:14px;margin:8px 0;border:1px solid #bfe3d2}
+.pager{margin:16px 0;color:#666}.hidden{display:none}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px}
+.formgrid label{font-weight:700;font-size:13px;display:block;margin-bottom:4px}
+.formgrid input,.formgrid select,.formgrid textarea{width:100%}
+footer{padding:20px 24px;color:#888;font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+.kv{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--grey);margin:12px 0}
+.kv div{padding:3px 0}
+</style></head><body>
+<header><div class="logo">Sales<span>CRM</span></div><nav id="nav">
+<a href="#/dashboard" data-v="dashboard">Dashboard</a><a href="#/companies" data-v="companies">Companies</a>
+<a href="#/contacts" data-v="contacts">Contacts</a><a href="#/leads" data-v="leads">Leads</a>
+<a href="#/activities" data-v="activities">Activities</a><a href="#/opportunities" data-v="opportunities">Opportunities</a>
+<a href="#/login" data-v="login" id="logoutLink">Logout</a></nav><div class="right" id="who">Not signed in · Demo (no backend needed)</div></header>
+<div class="banner">Sales workspace · Customer Relationship &amp; Sales Lead Management · Bengaluru</div>
+<main id="app"></main>
+<footer>SalesCRM — Customer Relationship and Sales Lead Management System. Demo mirrors the Angular frontend screens with the same data as the Spring Boot + MySQL backend. L&amp;T EduTech — Web design and development. No user login or security module — simple demo login only.</footer>
+<script>
+/* ---------- Canonical sample data (from the brief) ---------- */
+const COMPANIES=[
+{id:"COMP-001",name:"TechVista Solutions",industry:"IT Services",website:"www.techvista.in",city:"Bengaluru",phone:"9845011101",status:"ACTIVE"},
+{id:"COMP-002",name:"GreenLeaf Foods",industry:"Food Processing",website:"www.greenleaf.in",city:"Mysuru",phone:"9845022202",status:"ACTIVE"},
+{id:"COMP-003",name:"UrbanNest Realty",industry:"Real Estate",website:"www.urbannest.in",city:"Bengaluru",phone:"9845033303",status:"ACTIVE"},
+{id:"COMP-004",name:"MediCare Hospitals",industry:"Healthcare",website:"www.medicare.in",city:"Chennai",phone:"9845044404",status:"ACTIVE"},
+{id:"COMP-005",name:"BrightEdu Academy",industry:"Education",website:"www.brightedu.in",city:"Hyderabad",phone:"9845055505",status:"INACTIVE"}];
+const CONTACTS=[
+{id:"CONT-001",companyId:"COMP-001",first:"Rahul",last:"Sharma",designation:"Sales Head",email:"rahul.sharma@techvista.in",phone:"9845011102"},
+{id:"CONT-002",companyId:"COMP-001",first:"Priya",last:"Nair",designation:"Purchase Manager",email:"priya.nair@techvista.in",phone:"9845011103"},
+{id:"CONT-003",companyId:"COMP-002",first:"Anil",last:"Kumar",designation:"Operations Manager",email:"anil.kumar@greenleaf.in",phone:"9845022203"},
+{id:"CONT-004",companyId:"COMP-003",first:"Sneha",last:"Patel",designation:"Director",email:"sneha.patel@urbannest.in",phone:"9845033304"},
+{id:"CONT-005",companyId:"COMP-004",first:"Vikram",last:"Rao",designation:"Procurement Lead",email:"vikram.rao@medicare.in",phone:"9845044405"},
+{id:"CONT-006",companyId:"COMP-005",first:"Kavya",last:"Reddy",designation:"Admin Officer",email:"kavya.reddy@brightedu.in",phone:"9845055506"}];
+const LEADS=[
+{id:"LEAD-001",source:"Website",companyId:"COMP-001",contactId:"CONT-001",assigned:"Arjun Mehta",created:"2026-11-03",status:"NEW",rating:"HOT",notes:"Enquired about the enterprise CRM plan through the website."},
+{id:"LEAD-002",source:"Referral",companyId:"COMP-002",contactId:"CONT-003",assigned:"Divya Shetty",created:"2026-11-10",status:"CONTACTED",rating:"WARM",notes:"Referred by an existing customer; needs a demo next week."},
+{id:"LEAD-003",source:"Trade Show",companyId:"COMP-003",contactId:"CONT-004",assigned:"Arjun Mehta",created:"2026-11-15",status:"QUALIFIED",rating:"HOT",notes:"Met at the Bengaluru business expo; budget approved."},
+{id:"LEAD-004",source:"Cold Call",companyId:"COMP-004",contactId:"CONT-005",assigned:"Suresh Nair",created:"2026-11-20",status:"CONVERTED",rating:"HOT",notes:"Converted to an opportunity after the product demo."},
+{id:"LEAD-005",source:"Social Media",companyId:"COMP-005",contactId:"CONT-006",assigned:"Divya Shetty",created:"2026-11-25",status:"LOST",rating:"COLD",notes:"No response after three follow-ups; marked lost."},
+{id:"LEAD-006",source:"Email Campaign",companyId:"COMP-001",contactId:"CONT-002",assigned:"Suresh Nair",created:"2026-12-01",status:"NEW",rating:"WARM",notes:"Downloaded the product brochure; awaiting first call."}];
+const ACTIVITIES=[
+{id:"ACT-001",leadId:"LEAD-001",type:"CALL",subject:"Introductory call with Rahul Sharma",due:"2026-11-05",done:"2026-11-05",outcome:"Connected - interested, asked for pricing."},
+{id:"ACT-002",leadId:"LEAD-002",type:"MEETING",subject:"Product demo at GreenLeaf office",due:"2026-11-12",done:"2026-11-12",outcome:"Demo completed - wants a quotation."},
+{id:"ACT-003",leadId:"LEAD-003",type:"CALL",subject:"Follow-up on budget approval",due:"2026-11-18",done:"",outcome:""},
+{id:"ACT-004",leadId:"LEAD-004",type:"MEETING",subject:"Contract discussion with MediCare",due:"2026-11-25",done:"2026-11-25",outcome:"Terms agreed - opportunity created."},
+{id:"ACT-005",leadId:"LEAD-006",type:"EMAIL",subject:"Send brochure and pricing sheet",due:"2026-12-03",done:"",outcome:""}];
+const OPPORTUNITIES=[
+{id:"OPP-001",leadId:"LEAD-003",name:"UrbanNest CRM Rollout",value:420000,close:"2027-01-15",stage:"PROPOSAL",prob:60},
+{id:"OPP-002",leadId:"LEAD-004",name:"MediCare Annual Licence",value:650000,close:"2027-02-01",stage:"NEGOTIATION",prob:80},
+{id:"OPP-003",leadId:"LEAD-002",name:"GreenLeaf Starter Pack",value:180000,close:"2027-01-31",stage:"QUALIFICATION",prob:40},
+{id:"OPP-004",leadId:"LEAD-001",name:"TechVista Enterprise Plan",value:250000,close:"2027-02-15",stage:"PROSPECTING",prob:25},
+{id:"OPP-005",leadId:"LEAD-004",name:"MediCare Support Contract",value:900000,close:"2026-12-20",stage:"CLOSED_WON",prob:100}];
+const USERS=[{email:"admin@salescrm.in",pass:"admin123",role:"Admin"},{email:"agent@salescrm.in",pass:"agent123",role:"Agent"}];
+const LEAD_FLOW={NEW:["CONTACTED"],CONTACTED:["QUALIFIED"],QUALIFIED:["CONVERTED","LOST"],CONVERTED:[],LOST:[]};
+const OPEN_STAGES=["PROSPECTING","QUALIFICATION","PROPOSAL","NEGOTIATION"];
+
+let user=null, notice="", noticeKind="success", noticeShown=false;
+let compSearch="", contSearch="", leadSearch="", leadStatus="All", actSearch="", actLead="All", actDue=false, oppSearch="", oppStage="All", oppClose="";
+let compEditId=null, contEditId=null, leadEditId=null, actEditId=null, oppEditId=null;
+let showCompForm=false, showContForm=false, showLeadForm=false, showActForm=false, showOppForm=false;
+let shotApplied=false;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const inr=n=>"₹"+Number(n).toLocaleString("en-IN");
+const compName=id=>(COMPANIES.find(c=>c.id===id)||{}).name||id;
+const leadOf=id=>LEADS.find(l=>l.id===id);
+function setNotice(msg,kind){notice=msg;noticeKind=kind||"success";noticeShown=false;}
+function noticeHtml(){if(!notice)return"";const h=noticeKind==="error"?`<div class="error">${esc(notice)}</div>`:`<div class="success">${esc(notice)}</div>`;if(noticeShown){notice="";noticeShown=false;}else{noticeShown=true;}return h;}
+function statusBadge(s){return `<span class="status ${s}">${s.replaceAll("_"," ")}</span>`;}
+function hashParams(){const h=location.hash||"";const q=h.indexOf("?");if(q<0)return{};const out={};new URLSearchParams(h.slice(q+1)).forEach((v,k)=>out[k]=v);return out;}
+function route(){const h=(location.hash||"#/login").replace(/^#\//,"");return h.split("?")[0]||"login";}
+
+/* ---------- Screenshot states (demo states for the report screenshots) ---------- */
+function applyShot(){
+  if(shotApplied)return; shotApplied=true;
+  const p=hashParams(), r=route();
+  if(p.search){ if(r==="leads")leadSearch=p.search; if(r==="companies")compSearch=p.search; if(r==="contacts")contSearch=p.search; if(r==="activities")actSearch=p.search; if(r==="opportunities")oppSearch=p.search; }
+  if(p.shot==="create"&&r==="leads"){
+    if(!LEADS.find(l=>l.id==="LEAD-007")){
+      LEADS.push({id:"LEAD-007",source:"Website",companyId:"COMP-002",contactId:"CONT-003",assigned:"Arjun Mehta",created:"2026-12-07",status:"NEW",rating:"WARM",notes:"Enquired through the website contact form."});
+    }
+    showLeadForm=true; leadEditId=null;
+    setNotice("Lead LEAD-007 registered and saved.");
+  }
+  if(p.shot==="update"&&r==="leads"){
+    const l=LEADS.find(x=>x.id==="LEAD-002"); if(l)l.status="QUALIFIED";
+    showLeadForm=true; leadEditId="LEAD-002";
+    setNotice("Lead LEAD-002 updated — status QUALIFIED. Dashboard counts updated.");
+  }
+  if(p.shot==="deactivate"&&r==="companies"){
+    const c=COMPANIES.find(x=>x.id==="COMP-004"); if(c)c.status="INACTIVE";
+    setNotice("Company MediCare Hospitals deactivated (status INACTIVE) — history retained.");
+  }
+}
+
+/* ---------- Login ---------- */
+function doLogin(){
+ const e=$("em").value.trim(), p=$("pw").value, err=$("err");
+ if(!e||!p){err.innerHTML='<div class="error">Email and password are required.</div>';return;}
+ const u=USERS.find(x=>x.email===e&&x.pass===p);
+ if(!u){err.innerHTML='<div class="error">Invalid credentials — please check your email and password and try again.</div>';return;}
+ user=u; $("who").textContent="Signed in as "+u.role+" · "+u.email;
+ location.hash="#/dashboard"; render();
+}
+function doLogout(){user=null;$("who").textContent="Not signed in · Demo (no backend needed)";location.hash="#/login";render();}
+function viewLogin(){
+ return `<div class="login"><h1>Sign in to SalesCRM</h1><p class="muted">Customer Relationship and Sales Lead Management System</p>
+ <label>Email</label><input id="em" type="email" placeholder="admin@salescrm.in">
+ <label>Password</label><input id="pw" type="password" placeholder="Password">
+ <div id="err"></div><button onclick="doLogin()" style="width:100%">Sign in</button>
+ <div class="kv" style="margin-top:16px"><strong>Demo accounts</strong><div>Admin — admin@salescrm.in / admin123</div><div>Agent — agent@salescrm.in / agent123</div></div>
+ <p class="muted">Simple demo login only — no user login or security module in this project.</p></div>`;
+}
+
+/* ---------- Dashboard ---------- */
+function viewDashboard(){
+ const openPipe=OPPORTUNITIES.filter(o=>OPEN_STAGES.includes(o.stage)).reduce((s,o)=>s+o.value,0);
+ const won=OPPORTUNITIES.filter(o=>o.stage==="CLOSED_WON").reduce((s,o)=>s+o.value,0);
+ const byStatus=["NEW","CONTACTED","QUALIFIED","CONVERTED","LOST"].map(s=>({s,n:LEADS.filter(l=>l.status===s).length}));
+ const byStage=["PROSPECTING","QUALIFICATION","PROPOSAL","NEGOTIATION","CLOSED_WON","CLOSED_LOST"].map(s=>({s,n:OPPORTUNITIES.filter(o=>o.stage===s).length,v:OPPORTUNITIES.filter(o=>o.stage===s).reduce((a,o)=>a+o.value,0)}));
+ const due=ACTIVITIES.filter(a=>!a.done);
+ const recent=[...LEADS].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5);
+ return `<h1>CRM Dashboard</h1><p class="muted">Leads by status, opportunity pipeline value and due follow-ups.</p>${noticeHtml()}
+ <div class="cards">
+  <div class="card"><div class="num">${COMPANIES.length}</div><div class="lbl">Companies</div></div>
+  <div class="card"><div class="num">${CONTACTS.length}</div><div class="lbl">Contacts</div></div>
+  <div class="card"><div class="num">${LEADS.length}</div><div class="lbl">Leads</div></div>
+  <div class="card"><div class="num">${OPPORTUNITIES.length}</div><div class="lbl">Opportunities</div></div>
+  <div class="card green"><div class="num">${inr(openPipe)}</div><div class="lbl">Open Pipeline Value</div></div>
+  <div class="card"><div class="num">${due.length}</div><div class="lbl">Due Follow-up Activities</div></div>
+ </div>
+ <div class="card"><h2>Leads by Status</h2><table><tr><th>Status</th><th>Count</th></tr>
+ ${byStatus.map(r=>`<tr><td>${statusBadge(r.s)}</td><td>${r.n}</td></tr>`).join("")}</table></div>
+ <div class="card"><h2>Opportunity Pipeline by Stage</h2><table><tr><th>Stage</th><th>Count</th><th>Value</th></tr>
+ ${byStage.map(r=>`<tr><td>${r.s}</td><td>${r.n}</td><td>${inr(r.v)}</td></tr>`).join("")}
+ <tr><td><strong>Closed Won</strong></td><td></td><td><strong>${inr(won)}</strong></td></tr></table></div>
+ <div class="card"><h2>Recent Leads</h2><table><tr><th>Lead</th><th>Company</th><th>Source</th><th>Assigned To</th><th>Status</th></tr>
+ ${recent.map(l=>`<tr class="clickable" onclick="location.hash='#/leads/${l.id}'"><td>${l.id}</td><td>${esc(compName(l.companyId))}</td><td>${l.source}</td><td>${esc(l.assigned)}</td><td>${statusBadge(l.status)}</td></tr>`).join("")}</table>
+ <p><a href="#/leads">View all leads &rarr;</a></p></div>
+ <div class="card"><h2>Due Follow-up Activities</h2><table><tr><th>Activity</th><th>Lead</th><th>Type</th><th>Due Date</th></tr>
+ ${due.map(a=>`<tr><td>${esc(a.subject)}</td><td>${a.leadId}</td><td>${a.type}</td><td>${a.due}</td></tr>`).join("")||'<tr><td colspan="4">No due activities.</td></tr>'}</table>
+ <p><a href="#/activities">View all activities &rarr;</a></p></div>`;
+}
+
+/* ---------- Companies ---------- */
+function compRows(list){return list.map(c=>`<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.industry)}</td><td>${esc(c.website)}</td><td>${esc(c.city)}</td><td>${esc(c.phone)}</td><td>${statusBadge(c.status)}</td>
+ <td><button class="small secondary" onclick="openCompForm('${c.id}')">Edit</button>
+ ${c.status==="ACTIVE"?`<button class="small secondary" onclick="deactivateCompany('${c.id}')">Deactivate</button>`:""}
+ <button class="small danger" onclick="deleteCompany('${c.id}')">Delete</button></td></tr>`).join("");}
+function compFormHtml(){
+ const c=compEditId?COMPANIES.find(x=>x.id===compEditId):null;
+ const v=f=>c?esc(c[f]||""):"";
+ return `<div class="card"><h2>${c?"Edit Company":"Add Company"}</h2><div class="formgrid">
+ <div><label>Company ID</label><input id="cf-id" value="${v("id")}" ${c?"disabled":""} placeholder="COMP-006"></div>
+ <div><label>Company Name</label><input id="cf-name" value="${v("name")}" placeholder="Company name"></div>
+ <div><label>Industry</label><input id="cf-ind" value="${v("industry")}" placeholder="e.g. IT Services"></div>
+ <div><label>Website</label><input id="cf-web" value="${v("website")}" placeholder="www.example.in"></div>
+ <div><label>City</label><input id="cf-city" value="${v("city")}" placeholder="City"></div>
+ <div><label>Phone</label><input id="cf-phone" value="${v("phone")}" placeholder="10-digit mobile number"></div>
+ <div><label>Status</label><select id="cf-status"><option ${!c||c.status==="ACTIVE"?"selected":""}>ACTIVE</option><option ${c&&c.status==="INACTIVE"?"selected":""}>INACTIVE</option></select></div>
+ </div><p style="margin-top:12px"><button onclick="saveCompany()">Save Company</button>
+ <button class="secondary" onclick="showCompForm=false;compEditId=null;render()">Cancel</button></p></div>`;
+}
+function viewCompanies(){
+ const list=COMPANIES.filter(c=>(c.id+" "+c.name+" "+c.industry+" "+c.city+" "+c.phone).toLowerCase().includes(compSearch.toLowerCase()));
+ return `<h1>Company Directory</h1><p class="muted">All companies in the sales pipeline. Search, add, edit, deactivate or delete a company.</p>${noticeHtml()}
+ <div class="toolbar"><input id="cs" placeholder="Search by name, industry, city or phone" value="${esc(compSearch)}" oninput="compSearch=this.value;renderCompTable()">
+ <button onclick="openCompForm(null)">+ Add Company</button><span class="muted">${list.length} companie(s)</span></div>
+ ${showCompForm?compFormHtml():""}
+ <div class="card"><table><tr><th>ID</th><th>Company</th><th>Industry</th><th>Website</th><th>City</th><th>Phone</th><th>Status</th><th>Actions</th></tr><tbody id="ctb">${compRows(list)||'<tr><td colspan="8">No companies match.</td></tr>'}</tbody></table></div>`;
+}
+function renderCompTable(){const list=COMPANIES.filter(c=>(c.id+" "+c.name+" "+c.industry+" "+c.city+" "+c.phone).toLowerCase().includes(compSearch.toLowerCase()));$("ctb").innerHTML=compRows(list)||'<tr><td colspan="8">No companies match.</td></tr>';}
+function openCompForm(id){compEditId=id;showCompForm=true;render();}
+function saveCompany(){
+ const id=$("cf-id").value.trim(), name=$("cf-name").value.trim(), ind=$("cf-ind").value.trim(), web=$("cf-web").value.trim(), city=$("cf-city").value.trim(), phone=$("cf-phone").value.trim(), status=$("cf-status").value;
+ if(!name||!city||!phone){setNotice("Company name, city and phone are required.","error");render();return;}
+ if(COMPANIES.some(c=>c.name===name&&c.id!==compEditId)){setNotice("This company name is already registered.","error");render();return;}
+ if(COMPANIES.some(c=>c.phone===phone&&c.id!==compEditId)){setNotice("This phone number is already registered to another company.","error");render();return;}
+ if(compEditId){const c=COMPANIES.find(x=>x.id===compEditId);Object.assign(c,{name,industry:ind,website:web,city,phone,status});setNotice("Company "+c.id+" updated.");}
+ else{const nid=id||("COMP-"+String(COMPANIES.length+1).padStart(3,"0"));COMPANIES.push({id:nid,name,industry:ind,website:web,city,phone,status});setNotice("Company "+nid+" added.");}
+ showCompForm=false;compEditId=null;render();
+}
+function deactivateCompany(id){
+ const c=COMPANIES.find(x=>x.id===id); if(!c)return;
+ if(!confirm("Deactivate company "+c.name+"? Its history is retained."))return;
+ c.status="INACTIVE"; setNotice("Company "+c.name+" deactivated (status INACTIVE) — history retained."); render();
+}
+function deleteCompany(id){
+ const c=COMPANIES.find(x=>x.id===id); if(!c)return;
+ if(CONTACTS.some(x=>x.companyId===id)||LEADS.some(x=>x.companyId===id)){
+   setNotice("Cannot delete "+c.name+": contacts or leads exist for this company. Deactivate it (status INACTIVE) instead.","error"); render(); return;}
+ if(!confirm("Delete company "+c.name+"?"))return;
+ COMPANIES.splice(COMPANIES.indexOf(c),1); setNotice("Company deleted."); render();
+}
+
+/* ---------- Contacts ---------- */
+function contRows(list){return list.map(c=>`<tr><td>${c.id}</td><td>${esc(c.first)} ${esc(c.last)}</td><td>${esc(compName(c.companyId))}</td><td>${esc(c.designation)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td>
+ <td><button class="small secondary" onclick="openContForm('${c.id}')">Edit</button>
+ <button class="small danger" onclick="deleteContact('${c.id}')">Delete</button></td></tr>`).join("");}
+function contFormHtml(){
+ const c=contEditId?CONTACTS.find(x=>x.id===contEditId):null;
+ const v=f=>c?esc(c[f]||""):"";
+ return `<div class="card"><h2>${c?"Edit Contact":"Add Contact"}</h2><div class="formgrid">
+ <div><label>Contact ID</label><input id="ct-id" value="${v("id")}" ${c?"disabled":""} placeholder="CONT-007"></div>
+ <div><label>Company</label><select id="ct-comp">${COMPANIES.map(x=>`<option value="${x.id}" ${c&&c.companyId===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+ <div><label>First Name</label><input id="ct-first" value="${v("first")}" placeholder="First name"></div>
+ <div><label>Last Name</label><input id="ct-last" value="${v("last")}" placeholder="Last name"></div>
+ <div><label>Designation</label><input id="ct-des" value="${v("designation")}" placeholder="e.g. Sales Head"></div>
+ <div><label>Email</label><input id="ct-email" type="email" value="${v("email")}" placeholder="name@example.com"></div>
+ <div><label>Phone</label><input id="ct-phone" value="${v("phone")}" placeholder="10-digit mobile number"></div>
+ </div><p style="margin-top:12px"><button onclick="saveContact()">Save Contact</button>
+ <button class="secondary" onclick="showContForm=false;contEditId=null;render()">Cancel</button></p></div>`;
+}
+function viewContacts(){
+ const list=CONTACTS.filter(c=>((c.first+" "+c.last+" "+c.email+" "+c.designation+" "+c.phone)).toLowerCase().includes(contSearch.toLowerCase()));
+ return `<h1>Contact Directory</h1><p class="muted">All contacts, each linked to one company. Search, add, edit or delete a contact.</p>${noticeHtml()}
+ <div class="toolbar"><input placeholder="Search by name, email, designation or phone" value="${esc(contSearch)}" oninput="contSearch=this.value;renderContTable()">
+ <button onclick="openContForm(null)">+ Add Contact</button><span class="muted">${list.length} contact(s)</span></div>
+ ${showContForm?contFormHtml():""}
+ <div class="card"><table><tr><th>ID</th><th>Name</th><th>Company</th><th>Designation</th><th>Email</th><th>Phone</th><th>Actions</th></tr><tbody id="cntb">${contRows(list)||'<tr><td colspan="7">No contacts match.</td></tr>'}</tbody></table></div>`;
+}
+function renderContTable(){const list=CONTACTS.filter(c=>((c.first+" "+c.last+" "+c.email+" "+c.designation+" "+c.phone)).toLowerCase().includes(contSearch.toLowerCase()));$("cntb").innerHTML=contRows(list)||'<tr><td colspan="7">No contacts match.</td></tr>';}
+function openContForm(id){contEditId=id;showContForm=true;render();}
+function saveContact(){
+ const id=$("ct-id").value.trim(), comp=$("ct-comp").value, first=$("ct-first").value.trim(), last=$("ct-last").value.trim(), des=$("ct-des").value.trim(), email=$("ct-email").value.trim(), phone=$("ct-phone").value.trim();
+ if(!first||!last||!email||!phone){setNotice("First name, last name, email and phone are required.","error");render();return;}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){setNotice("Email must be valid — a malformed email is rejected.","error");render();return;}
+ if(CONTACTS.some(c=>c.email===email&&c.id!==contEditId)){setNotice("This email is already registered to another contact.","error");render();return;}
+ if(CONTACTS.some(c=>c.phone===phone&&c.id!==contEditId)){setNotice("This phone number is already registered to another contact.","error");render();return;}
+ if(contEditId){const c=CONTACTS.find(x=>x.id===contEditId);Object.assign(c,{companyId:comp,first,last,designation:des,email,phone});setNotice("Contact "+c.id+" updated.");}
+ else{const nid=id||("CONT-"+String(CONTACTS.length+1).padStart(3,"0"));CONTACTS.push({id:nid,companyId:comp,first,last,designation:des,email,phone});setNotice("Contact "+nid+" added.");}
+ showContForm=false;contEditId=null;render();
+}
+function deleteContact(id){
+ const c=CONTACTS.find(x=>x.id===id); if(!c)return;
+ if(LEADS.some(x=>x.contactId===id)){setNotice("Cannot delete "+c.first+" "+c.last+": leads exist for this contact. Keep the contact so the lead history is retained.","error");render();return;}
+ if(!confirm("Delete contact "+c.first+" "+c.last+"?"))return;
+ CONTACTS.splice(CONTACTS.indexOf(c),1); setNotice("Contact deleted."); render();
+}
+
+/* ---------- Leads ---------- */
+function leadRows(list){return list.map(l=>`<tr class="clickable" onclick="location.hash='#/leads/${l.id}'"><td>${l.id}</td><td>${esc(compName(l.companyId))}</td><td>${l.source}</td><td>${esc(l.assigned)}</td><td>${l.created}</td><td>${statusBadge(l.status)}</td><td>${l.rating}</td>
+ <td><button class="small secondary" onclick="event.stopPropagation();openLeadForm('${l.id}')">Edit</button>
+ <button class="small danger" onclick="event.stopPropagation();deleteLead('${l.id}')">Delete</button></td></tr>`).join("");}
+function leadFormHtml(){
+ const l=leadEditId?LEADS.find(x=>x.id===leadEditId):null;
+ const v=f=>l?esc(l[f]||""):"";
+ const prefill = !l && showLeadForm && LEADS.find(x=>x.id==="LEAD-007");
+ const val=f=>{ if(l) return v(f); if(prefill) return esc(prefill[f]||""); return ""; };
+ return `<div class="card"><h2>${l?"Edit Lead":"Register Lead"}</h2><div class="formgrid">
+ <div><label>Lead ID</label><input id="lf-id" value="${val("id")}" ${l?"disabled":""} placeholder="LEAD-007"></div>
+ <div><label>Lead Source</label><select id="lf-src">${["Website","Referral","Trade Show","Cold Call","Social Media","Email Campaign"].map(s=>`<option ${val("source")===s?"selected":""}>${s}</option>`).join("")}</select></div>
+ <div><label>Company</label><select id="lf-comp">${COMPANIES.map(x=>`<option value="${x.id}" ${val("companyId")===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+ <div><label>Contact</label><select id="lf-cont"><option value="">— None —</option>${CONTACTS.map(x=>`<option value="${x.id}" ${val("contactId")===x.id?"selected":""}>${esc(x.first+" "+x.last)} (${esc(compName(x.companyId))})</option>`).join("")}</select></div>
+ <div><label>Assigned To</label><select id="lf-asg">${["Arjun Mehta","Divya Shetty","Suresh Nair"].map(a=>`<option ${val("assigned")===a?"selected":""}>${a}</option>`).join("")}</select></div>
+ <div><label>Created Date</label><input id="lf-created" type="date" value="${val("created")||"2026-12-07"}"></div>
+ <div><label>Status</label><select id="lf-status">${["NEW","CONTACTED","QUALIFIED","CONVERTED","LOST"].map(s=>`<option ${val("status")===s?"selected":""}>${s}</option>`).join("")}</select></div>
+ <div><label>Rating</label><select id="lf-rating">${["HOT","WARM","COLD"].map(s=>`<option ${val("rating")===s?"selected":""}>${s}</option>`).join("")}</select></div>
+ <div style="grid-column:1/-1"><label>Notes</label><textarea id="lf-notes" rows="2">${val("notes")}</textarea></div>
+ </div><p style="margin-top:12px"><button onclick="saveLead()">Save Lead</button>
+ <button class="secondary" onclick="showLeadForm=false;leadEditId=null;render()">Cancel</button></p></div>`;
+}
+function viewLeads(){
+ const list=LEADS.filter(l=>(leadStatus==="All"||l.status===leadStatus)&&((l.id+" "+l.source+" "+l.assigned+" "+l.notes+" "+compName(l.companyId))).toLowerCase().includes(leadSearch.toLowerCase()));
+ return `<h1>Leads</h1><p class="muted">Lead capture, assignment and qualification. A lead starts as NEW and moves NEW → CONTACTED → QUALIFIED → CONVERTED / LOST. Click a lead to see its detail page.</p>${noticeHtml()}
+ <div class="toolbar"><input placeholder="Search by company, source, assigned to or notes" value="${esc(leadSearch)}" oninput="leadSearch=this.value;renderLeadTable()">
+ <select onchange="leadStatus=this.value;renderLeadTable()">${["All","NEW","CONTACTED","QUALIFIED","CONVERTED","LOST"].map(s=>`<option ${leadStatus===s?"selected":""}>${s}</option>`).join("")}</select>
+ <button onclick="openLeadForm(null)">+ Register Lead</button><span class="muted">${list.length} lead(s)</span></div>
+ ${showLeadForm?leadFormHtml():""}
+ <div class="card"><table><tr><th>Lead</th><th>Company</th><th>Source</th><th>Assigned To</th><th>Created</th><th>Status</th><th>Rating</th><th>Actions</th></tr><tbody id="ldb">${leadRows(list)||'<tr><td colspan="8">No leads match.</td></tr>'}</tbody></table></div>`;
+}
+function renderLeadTable(){const list=LEADS.filter(l=>(leadStatus==="All"||l.status===leadStatus)&&((l.id+" "+l.source+" "+l.assigned+" "+l.notes+" "+compName(l.companyId))).toLowerCase().includes(leadSearch.toLowerCase()));$("ldb").innerHTML=leadRows(list)||'<tr><td colspan="8">No leads match.</td></tr>';}
+function openLeadForm(id){leadEditId=id;showLeadForm=true;render();}
+function saveLead(){
+ const id=$("lf-id").value.trim(), src=$("lf-src").value, comp=$("lf-comp").value, cont=$("lf-cont").value||null, asg=$("lf-asg").value, created=$("lf-created").value, status=$("lf-status").value, rating=$("lf-rating").value, notes=$("lf-notes").value.trim();
+ if(!src||!comp||!asg||!created){setNotice("Lead source, company, assigned to and created date are required.","error");render();return;}
+ if(leadEditId){
+   const l=LEADS.find(x=>x.id===leadEditId);
+   if(l.status!==status && !(LEAD_FLOW[l.status]||[]).includes(status)){setNotice("Invalid status move: a "+l.status+" lead cannot move to "+status+". Allowed next step: "+((LEAD_FLOW[l.status]||[]).join(" or ")||"none")+".","error");render();return;}
+   Object.assign(l,{source:src,companyId:comp,contactId:cont,assigned:asg,created,status,rating,notes}); setNotice("Lead "+l.id+" updated — status "+status+". Dashboard counts updated.");
+ } else {
+   const nid=id||("LEAD-"+String(LEADS.length+1).padStart(3,"0"));
+   if(LEADS.some(x=>x.id===nid)){setNotice("Lead "+nid+" already exists.","error");render();return;}
+   LEADS.push({id:nid,source:src,companyId:comp,contactId:cont,assigned:asg,created,status,rating,notes}); setNotice("Lead "+nid+" registered and saved.");
+ }
+ showLeadForm=false;leadEditId=null;render();
+}
+function deleteLead(id){
+ const l=LEADS.find(x=>x.id===id); if(!l)return;
+ if(ACTIVITIES.some(x=>x.leadId===id)||OPPORTUNITIES.some(x=>x.leadId===id)){setNotice("Cannot delete "+id+": activities or opportunities exist for this lead. Mark the lead LOST instead, so its history is retained.","error");render();return;}
+ if(!confirm("Delete lead "+id+"?"))return;
+ LEADS.splice(LEADS.indexOf(l),1); setNotice("Lead deleted."); render();
+}
+function viewLeadDetail(id){
+ const l=LEADS.find(x=>x.id===id);
+ if(!l) return `<h1>Lead not found</h1>${noticeHtml()}<p><a href="#/leads">← Back to leads</a></p>`;
+ const c=CONTACTS.find(x=>x.id===l.contactId);
+ const acts=ACTIVITIES.filter(a=>a.leadId===id);
+ const opps=OPPORTUNITIES.filter(o=>o.leadId===id);
+ const next=LEAD_FLOW[l.status]||[];
+ return `<h1>Lead ${l.id}</h1><p class="muted"><a href="#/leads">← Back to leads</a></p>${noticeHtml()}
+ <div class="kv"><div><strong>Company:</strong> ${esc(compName(l.companyId))} (${l.companyId})</div>
+ <div><strong>Contact:</strong> ${c?esc(c.first+" "+c.last)+" — "+esc(c.email):"—"}</div>
+ <div><strong>Lead Source:</strong> ${l.source}</div><div><strong>Assigned To:</strong> ${esc(l.assigned)}</div>
+ <div><strong>Created Date:</strong> ${l.created}</div><div><strong>Rating:</strong> ${l.rating}</div>
+ <div><strong>Status:</strong> ${statusBadge(l.status)}</div><div><strong>Notes:</strong> ${esc(l.notes)}</div></div>
+ <h2>Update Status</h2>
+ <div class="toolbar">${next.length?next.map(s=>`<button class="teal" onclick="setLeadStatus('${l.id}','${s}')">${s}</button>`).join(""):"<span class='muted'>This lead is in a terminal status — no further moves.</span>"}
+ <button class="secondary" onclick="openLeadForm('${l.id}')">Edit Lead</button></div>
+ <h2>Activities (${acts.length})</h2><div class="card"><table><tr><th>Activity</th><th>Type</th><th>Subject</th><th>Due</th><th>Completed</th><th>Outcome</th></tr>
+ ${acts.map(a=>`<tr><td>${a.id}</td><td>${a.type}</td><td>${esc(a.subject)}</td><td>${a.due}</td><td>${a.done||"—"}</td><td>${esc(a.outcome||"—")}</td></tr>`).join("")||'<tr><td colspan="6">No activities for this lead.</td></tr>'}</table></div>
+ <h2>Opportunities (${opps.length})</h2><div class="card"><table><tr><th>Opportunity</th><th>Name</th><th>Value</th><th>Stage</th><th>Close Date</th><th>Probability</th></tr>
+ ${opps.map(o=>`<tr><td>${o.id}</td><td>${esc(o.name)}</td><td>${inr(o.value)}</td><td>${o.stage}</td><td>${o.close}</td><td>${o.prob}%</td></tr>`).join("")||'<tr><td colspan="6">No opportunities for this lead.</td></tr>'}</table>
+ ${!opps.length&&l.status==="QUALIFIED"?'<p><button class="teal" onclick="location.hash=\'#/opportunities\'">Create Opportunity</button></p>':""}</div>`;
+}
+function setLeadStatus(id,s){const l=LEADS.find(x=>x.id===id);if(!l)return;
+ if(!(LEAD_FLOW[l.status]||[]).includes(s)){setNotice("Invalid status move: a "+l.status+" lead cannot move to "+s+".","error");render();return;}
+ l.status=s; setNotice("Lead "+id+" updated — status "+s+". Dashboard counts updated."); render();}
+
+/* ---------- Activities ---------- */
+function actRows(list){return list.map(a=>`<tr><td>${a.id}</td><td>${a.leadId}</td><td>${a.type}</td><td>${esc(a.subject)}</td><td>${a.due}</td><td>${a.done||"—"}</td><td>${esc(a.outcome||"—")}</td>
+ <td>${a.done?"":`<button class="small teal" onclick="completeActivity('${a.id}')">Mark Completed</button>`}
+ <button class="small secondary" onclick="openActForm('${a.id}')">Edit</button>
+ <button class="small danger" onclick="deleteActivity('${a.id}')">Delete</button></td></tr>`).join("");}
+function actFormHtml(){
+ const a=actEditId?ACTIVITIES.find(x=>x.id===actEditId):null;
+ const v=f=>a?esc(a[f]||""):"";
+ return `<div class="card"><h2>${a?"Edit Activity":"Schedule Follow-up Activity"}</h2><div class="formgrid">
+ <div><label>Activity ID</label><input id="af-id" value="${v("id")}" ${a?"disabled":""} placeholder="ACT-006"></div>
+ <div><label>Lead</label><select id="af-lead">${LEADS.map(x=>`<option value="${x.id}" ${v("leadId")===x.id?"selected":""}>${x.id} — ${esc(compName(x.companyId))}</option>`).join("")}</select></div>
+ <div><label>Activity Type</label><select id="af-type">${["CALL","MEETING","EMAIL","FOLLOW_UP","DEMO"].map(s=>`<option ${v("type")===s?"selected":""}>${s}</option>`).join("")}</select></div>
+ <div><label>Due Date</label><input id="af-due" type="date" value="${v("due")||"2026-12-07"}"></div>
+ <div><label>Subject</label><input id="af-subj" value="${v("subject")}" placeholder="e.g. Follow-up call"></div>
+ <div><label>Completed Date</label><input id="af-done" type="date" value="${v("done")}"></div>
+ <div style="grid-column:1/-1"><label>Outcome (required when a completed date is set)</label><input id="af-out" value="${v("outcome")}" placeholder="e.g. Connected — wants a quotation."></div>
+ </div><p style="margin-top:12px"><button onclick="saveActivity()">Save Activity</button>
+ <button class="secondary" onclick="showActForm=false;actEditId=null;render()">Cancel</button></p></div>`;
+}
+function viewActivities(){
+ const list=ACTIVITIES.filter(a=>(actLead==="All"||a.leadId===actLead)&&(!actDue||!a.done)&&((a.id+" "+a.subject+" "+a.outcome+" "+a.type)).toLowerCase().includes(actSearch.toLowerCase()));
+ const dueCount=ACTIVITIES.filter(a=>!a.done).length;
+ return `<h1>Activities &amp; Follow-ups</h1><p class="muted">Follow-up activity timeline and due follow-up list. Completed activities always record an outcome.</p>${noticeHtml()}
+ <div class="toolbar"><input placeholder="Search by subject, outcome or type" value="${esc(actSearch)}" oninput="actSearch=this.value;renderActTable()">
+ <select onchange="actLead=this.value;renderActTable()"><option value="All">All leads</option>${LEADS.map(l=>`<option value="${l.id}" ${actLead===l.id?"selected":""}>${l.id}</option>`).join("")}</select>
+ <label><input type="checkbox" ${actDue?"checked":""} onchange="actDue=this.checked;renderActTable()"> Due only (${dueCount})</label>
+ <button onclick="openActForm(null)">+ Schedule Activity</button><span class="muted">${list.length} activit(ies)</span></div>
+ ${showActForm?actFormHtml():""}
+ <div class="card"><table><tr><th>Activity</th><th>Lead</th><th>Type</th><th>Subject</th><th>Due</th><th>Completed</th><th>Outcome</th><th>Actions</th></tr><tbody id="atb">${actRows(list)||'<tr><td colspan="8">No activities match.</td></tr>'}</tbody></table></div>`;
+}
+function renderActTable(){const list=ACTIVITIES.filter(a=>(actLead==="All"||a.leadId===actLead)&&(!actDue||!a.done)&&((a.id+" "+a.subject+" "+a.outcome+" "+a.type)).toLowerCase().includes(actSearch.toLowerCase()));$("atb").innerHTML=actRows(list)||'<tr><td colspan="8">No activities match.</td></tr>';}
+function openActForm(id){actEditId=id;showActForm=true;render();}
+function saveActivity(){
+ const id=$("af-id").value.trim(), lead=$("af-lead").value, type=$("af-type").value, due=$("af-due").value, subj=$("af-subj").value.trim(), done=$("af-done").value, out=$("af-out").value.trim();
+ if(!lead||!type||!due||!subj){setNotice("Lead, activity type, due date and subject are required.","error");render();return;}
+ if(done&&!out){setNotice("A completed activity must have an outcome.","error");render();return;}
+ if(actEditId){const a=ACTIVITIES.find(x=>x.id===actEditId);Object.assign(a,{leadId:lead,type,due,subject:subj,completedDate:done,outcome:out});ACTIVITIES[ACTIVITIES.indexOf(a)]={id:a.id,leadId:lead,type,subject:subj,due,done,outcome:out};setNotice("Activity "+a.id+" updated.");}
+ else{const nid=id||("ACT-"+String(ACTIVITIES.length+1).padStart(3,"0"));ACTIVITIES.push({id:nid,leadId:lead,type,subject:subj,due,done,outcome:out});setNotice("Activity "+nid+" scheduled.");}
+ showActForm=false;actEditId=null;render();
+}
+function completeActivity(id){
+ const a=ACTIVITIES.find(x=>x.id===id); if(!a)return;
+ const out=prompt("Outcome of this activity (required):",a.outcome||"");
+ if(out===null)return;
+ if(!out.trim()){setNotice("A completed activity must have an outcome.","error");render();return;}
+ a.done="2026-12-07"; a.outcome=out.trim(); setNotice("Activity "+id+" marked completed — outcome recorded."); render();
+}
+function deleteActivity(id){
+ const a=ACTIVITIES.find(x=>x.id===id); if(!a)return;
+ if(!confirm("Delete activity "+id+"?"))return;
+ ACTIVITIES.splice(ACTIVITIES.indexOf(a),1); setNotice("Activity deleted."); render();
+}
+
+/* ---------- Opportunities ---------- */
+function oppRows(list){return list.map(o=>`<tr><td>${o.id}</td><td>${esc(o.name)}</td><td>${o.leadId}</td><td>${inr(o.value)}</td><td>${o.close}</td><td>${o.stage}</td><td>${o.prob}%</td>
+ <td><button class="small secondary" onclick="openOppForm('${o.id}')">Edit</button>
+ <button class="small danger" onclick="deleteOpportunity('${o.id}')">Delete</button></td></tr>`).join("");}
+function oppFormHtml(){
+ const o=oppEditId?OPPORTUNITIES.find(x=>x.id===oppEditId):null;
+ const v=f=>o?esc(String(o[f]??"")):"";
+ const qualLeads=LEADS.filter(l=>["QUALIFIED","CONVERTED"].includes(l.status));
+ return `<div class="card"><h2>${o?"Edit Opportunity":"Create Opportunity"}</h2><div class="formgrid">
+ <div><label>Opportunity ID</label><input id="of-id" value="${v("id")}" ${o?"disabled":""} placeholder="OPP-006"></div>
+ <div><label>Lead (only QUALIFIED / CONVERTED leads)</label><select id="of-lead">${qualLeads.map(x=>`<option value="${x.id}" ${v("leadId")===x.id?"selected":""}>${x.id} — ${esc(compName(x.companyId))}</option>`).join("")||'<option value="">(no qualified lead)</option>'}</select></div>
+ <div><label>Opportunity Name</label><input id="of-name" value="${v("name")}" placeholder="e.g. CRM Rollout"></div>
+ <div><label>Estimated Value (₹, must be greater than 0)</label><input id="of-val" type="number" step="0.01" min="0.01" value="${v("value")}" placeholder="250000"></div>
+ <div><label>Expected Close Date</label><input id="of-close" type="date" value="${v("close")}"></div>
+ <div><label>Stage</label><select id="of-stage">${["PROSPECTING","QUALIFICATION","PROPOSAL","NEGOTIATION","CLOSED_WON","CLOSED_LOST"].map(s=>`<option ${v("stage")===s?"selected":""}>${s}</option>`).join("")}</select></div>
+ <div><label>Probability (0–100)</label><input id="of-prob" type="number" min="0" max="100" value="${v("prob")}"></div>
+ </div><p style="margin-top:12px"><button onclick="saveOpportunity()">Save Opportunity</button>
+ <button class="secondary" onclick="showOppForm=false;oppEditId=null;render()">Cancel</button></p></div>`;
+}
+function viewOpportunities(){
+ const list=OPPORTUNITIES.filter(o=>(oppStage==="All"||o.stage===oppStage)&&(!oppClose||o.close>=oppClose)&&((o.id+" "+o.name+" "+o.leadId)).toLowerCase().includes(oppSearch.toLowerCase()));
+ const open=OPPORTUNITIES.filter(o=>OPEN_STAGES.includes(o.stage)).reduce((s,o)=>s+o.value,0);
+ const won=OPPORTUNITIES.filter(o=>o.stage==="CLOSED_WON").reduce((s,o)=>s+o.value,0);
+ return `<h1>Opportunities</h1><p class="muted">Opportunity board by stage and estimated value. Only a QUALIFIED or CONVERTED lead can generate an opportunity.</p>${noticeHtml()}
+ <div class="cards"><div class="card green"><div class="num">${inr(open)}</div><div class="lbl">Open Pipeline Value</div></div>
+ <div class="card"><div class="num">${inr(won)}</div><div class="lbl">Closed Won Value</div></div>
+ <div class="card"><div class="num">${inr(open+won)}</div><div class="lbl">Total Pipeline Value</div></div></div>
+ <div class="toolbar"><input placeholder="Search by name or lead" value="${esc(oppSearch)}" oninput="oppSearch=this.value;renderOppTable()">
+ <select onchange="oppStage=this.value;renderOppTable()">${["All","PROSPECTING","QUALIFICATION","PROPOSAL","NEGOTIATION","CLOSED_WON","CLOSED_LOST"].map(s=>`<option ${oppStage===s?"selected":""}>${s}</option>`).join("")}</select>
+ <label>Close date from <input type="date" value="${oppClose}" onchange="oppClose=this.value;renderOppTable()"></label>
+ <button onclick="openOppForm(null)">+ Create Opportunity</button><span class="muted">${list.length} opportunit(ies)</span></div>
+ ${showOppForm?oppFormHtml():""}
+ <div class="card"><table><tr><th>Opportunity</th><th>Name</th><th>Lead</th><th>Estimated Value</th><th>Close Date</th><th>Stage</th><th>Probability</th><th>Actions</th></tr><tbody id="otb">${oppRows(list)||'<tr><td colspan="8">No opportunities match.</td></tr>'}</tbody></table></div>`;
+}
+function renderOppTable(){const list=OPPORTUNITIES.filter(o=>(oppStage==="All"||o.stage===oppStage)&&(!oppClose||o.close>=oppClose)&&((o.id+" "+o.name+" "+o.leadId)).toLowerCase().includes(oppSearch.toLowerCase()));$("otb").innerHTML=oppRows(list)||'<tr><td colspan="8">No opportunities match.</td></tr>';}
+function openOppForm(id){oppEditId=id;showOppForm=true;render();}
+function saveOpportunity(){
+ const id=$("of-id").value.trim(), lead=$("of-lead").value, name=$("of-name").value.trim(), val=parseFloat($("of-val").value), close=$("of-close").value, stage=$("of-stage").value, prob=parseInt($("of-prob").value,10);
+ if(!lead||!name||isNaN(val)||!close){setNotice("Lead, opportunity name, estimated value and expected close date are required.","error");render();return;}
+ if(val<=0){setNotice("Estimated value must be greater than zero — a negative or zero value is rejected.","error");render();return;}
+ if(isNaN(prob)||prob<0||prob>100){setNotice("Probability must be between 0 and 100.","error");render();return;}
+ const l=leadOf(lead);
+ if(!l||!["QUALIFIED","CONVERTED"].includes(l.status)){setNotice("An opportunity can only be created from a QUALIFIED or CONVERTED lead.","error");render();return;}
+ if(oppEditId){const o=OPPORTUNITIES.find(x=>x.id===oppEditId);Object.assign(o,{leadId:lead,name,value:val,close,stage,prob});setNotice("Opportunity "+o.id+" updated — pipeline summary updated.");}
+ else{const nid=id||("OPP-"+String(OPPORTUNITIES.length+1).padStart(3,"0"));OPPORTUNITIES.push({id:nid,leadId:lead,name,value:val,close,stage,prob});setNotice("Opportunity "+nid+" created — value "+inr(val)+" added to the pipeline summary.");}
+ showOppForm=false;oppEditId=null;render();
+}
+function deleteOpportunity(id){
+ const o=OPPORTUNITIES.find(x=>x.id===id); if(!o)return;
+ if(!confirm("Delete opportunity "+id+"?"))return;
+ OPPORTUNITIES.splice(OPPORTUNITIES.indexOf(o),1); setNotice("Opportunity deleted — pipeline summary updated."); render();
+}
+
+/* ---------- Router ---------- */
+function render(){
+ const r=route();
+ if(!user && r!=="login"){location.hash="#/login";return;}
+ if(user && r==="login"){location.hash="#/dashboard";return;}
+ applyShot();
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("active",a.dataset.v===r||(r.startsWith("leads/")&&a.dataset.v==="leads")));
+ $("logoutLink").onclick=e=>{e.preventDefault();doLogout();};
+ let h="";
+ if(r==="login")h=viewLogin();
+ else if(r==="dashboard")h=viewDashboard();
+ else if(r==="companies")h=viewCompanies();
+ else if(r==="contacts")h=viewContacts();
+ else if(r==="leads")h=viewLeads();
+ else if(r.startsWith("leads/"))h=viewLeadDetail(r.split("/")[1]);
+ else if(r==="activities")h=viewActivities();
+ else if(r==="opportunities")h=viewOpportunities();
+ else h=viewDashboard();
+ $("app").innerHTML=h;
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",render);
+(function init(){
+ const q=new URLSearchParams(location.search);
+ if(q.get("demo")==="admin"||q.get("demo")==="agent"){
+   const u=USERS.find(x=>x.email.startsWith(q.get("demo")))||USERS[0];
+   user=u; $("who").textContent="Signed in as "+u.role+" · "+u.email;
+   if(!location.hash||location.hash==="#/login")location.hash="#/dashboard";
+ }
+ render();
+})();
+</script></body></html>

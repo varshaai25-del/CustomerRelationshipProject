@@ -1,0 +1,18 @@
+<header class="topbar" *ngIf="auth.isLoggedIn()">
+  <div class="brand">SalesCRM</div>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/companies" routerLinkActive="active">Companies</a>
+    <a routerLink="/contacts" routerLinkActive="active">Contacts</a>
+    <a routerLink="/leads" routerLinkActive="active">Leads</a>
+    <a routerLink="/activities" routerLinkActive="active">Activities</a>
+    <a routerLink="/opportunities" routerLinkActive="active">Opportunities</a>
+  </nav>
+  <div class="user-area">
+    <span class="muted" *ngIf="auth.currentUser()">{{ auth.currentUser()?.name }} ({{ auth.currentUser()?.role }})</span>
+    <button class="btn btn-outline" (click)="logout()">Logout</button>
+  </div>
+</header>
+<main class="content">
+  <router-outlet></router-outlet>
+</main>

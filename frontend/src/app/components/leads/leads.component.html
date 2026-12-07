@@ -1,0 +1,107 @@
+<h1>Lead Registration and Assignment</h1>
+<p class="muted">All sales leads. Search, filter by status, register a lead, assign it to a sales representative, or move it through the status workflow.</p>
+
+<div class="toolbar">
+  <input type="text" [(ngModel)]="search" placeholder="Search by ID, source, assigned to or status">
+  <select [(ngModel)]="statusFilter" name="statusFilter">
+    <option value="All">All statuses</option>
+    <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+  </select>
+  <span class="muted">{{ filtered.length }} lead(s)</span>
+</div>
+
+<div class="card">
+  <h2>{{ editing ? 'Edit Lead' : 'Register Lead' }}</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="leadId">Lead ID</label>
+        <input id="leadId" [(ngModel)]="form.leadId" name="leadId" placeholder="LEAD-007" [disabled]="!!editing">
+      </div>
+      <div>
+        <label for="leadSource">Lead Source</label>
+        <select id="leadSource" [(ngModel)]="form.leadSource" name="leadSource">
+          <option *ngFor="let s of sources" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="companyId">Company</label>
+        <select id="companyId" [(ngModel)]="form.companyId" name="companyId">
+          <option value="">-- Pick a company --</option>
+          <option *ngFor="let c of companies" [value]="c.companyId">{{ c.companyName }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="contactId">Contact (optional)</label>
+        <select id="contactId" [(ngModel)]="form.contactId" name="contactId">
+          <option value="">-- No contact --</option>
+          <option *ngFor="let c of contactsForCompany(form.companyId)" [value]="c.contactId">{{ c.firstName }} {{ c.lastName }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="assignedTo">Assigned To</label>
+        <input id="assignedTo" [(ngModel)]="form.assignedTo" name="assignedTo" placeholder="Sales representative">
+      </div>
+      <div>
+        <label for="createdDate">Created Date</label>
+        <input id="createdDate" type="date" [(ngModel)]="form.createdDate" name="createdDate">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="status">Status</label>
+        <select id="status" [(ngModel)]="form.status" name="status" [disabled]="!editing">
+          <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="rating">Rating</label>
+        <select id="rating" [(ngModel)]="form.rating" name="rating">
+          <option value="HOT">HOT</option>
+          <option value="WARM">WARM</option>
+          <option value="COLD">COLD</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="notes">Notes</label>
+        <input id="notes" [(ngModel)]="form.notes" name="notes" placeholder="Notes about the lead">
+      </div>
+    </div>
+    <p class="muted" *ngIf="!editing">A new lead always starts as NEW. Move it through NEW &rarr; CONTACTED &rarr; QUALIFIED &rarr; CONVERTED / LOST.</p>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">{{ editing ? 'Update Lead' : 'Register Lead' }}</button>
+    <button class="btn btn-outline" type="button" (click)="startAdd()" *ngIf="editing">Cancel</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Company</th><th>Source</th><th>Assigned To</th><th>Created</th><th>Status</th><th>Rating</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let l of filtered">
+        <td><a [routerLink]="['/leads', l.leadId]">{{ l.leadId }}</a></td>
+        <td>{{ companyName(l.companyId) }}</td>
+        <td>{{ l.leadSource }}</td>
+        <td>{{ l.assignedTo }}</td>
+        <td>{{ l.createdDate }}</td>
+        <td><span class="badge badge-{{ l.status.toLowerCase() }}">{{ l.status }}</span></td>
+        <td>{{ l.rating }}</td>
+        <td>
+          <button class="btn btn-outline" (click)="startEdit(l)">Edit</button>
+          <button class="btn btn-outline" *ngFor="let next of nextStatuses(l)" (click)="changeStatus(l, next)">&rarr; {{ next }}</button>
+          <button class="btn btn-danger" (click)="remove(l)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="8" class="muted">No leads found.</td></tr>
+    </tbody>
+  </table>
+</div>
